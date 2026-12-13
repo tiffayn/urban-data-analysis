@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata xml:lang="en">
+	<Esri>
+		<CreaDate>20260827</CreaDate>
+		<CreaTime>19404400</CreaTime>
+		<ArcGISFormat>1.0</ArcGISFormat>
+		<SyncOnce>TRUE</SyncOnce>
+	</Esri>
+	<dataIdInfo>
+		<idCitation>
+			<resTitle>NYC_Community_Districts</resTitle>
+		</idCitation>
+		<idAbs>Community Districts are mandated by the city charter to review and monitor quality of life issues for New York City neighborhoods.</idAbs>
+		<idCredit>Department of City Planning.</idCredit>
+	</dataIdInfo>
+</metadata>
