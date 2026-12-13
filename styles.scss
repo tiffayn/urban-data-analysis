@@ -1,0 +1,154 @@
+/*-- scss:defaults --*/
+$evict:   #E8743B;   // warm orange: evictions
+$shelter: #1B8A8F;   // teal: shelter
+$navy:    #12355B;   // deep navy: hero and accents
+$slate:   #4C78A8;   // slate blue: third card
+
+/*-- scss:rules --*/
+:root {
+  --evict: #{$evict};
+  --shelter: #{$shelter};
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background: linear-gradient(135deg, $navy 0%, #1d5a7a 55%, $shelter 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 3.5rem 2.5rem;
+  margin: 1.5rem 0 2.5rem;
+  box-shadow: 0 10px 30px rgba(18, 53, 91, 0.25);
+}
+
+.hero-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin-bottom: 0.75rem;
+}
+
+.hero-title {
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 0.5rem;
+  color: #fff;
+  border: 0;
+}
+
+.hero-subtitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #ffd9c4;
+  margin-bottom: 1rem;
+}
+
+.hero-lead {
+  max-width: 46rem;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  opacity: 0.95;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+/* ---------- Buttons ---------- */
+.btn-hero-primary,
+.btn-hero-secondary {
+  padding: 0.65rem 1.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.hero a.btn-hero-primary {
+  background: $evict;
+  border: 2px solid $evict;
+  color: #fff;
+}
+
+.hero a.btn-hero-primary:hover {
+  background: #cf5f2a;
+  border-color: #cf5f2a;
+  transform: translateY(-2px);
+}
+
+.hero a.btn-hero-secondary {
+  background: transparent;
+  border: 2px solid #fff;
+  color: #fff;
+}
+
+.hero a.btn-hero-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+/* ---------- Feature cards ---------- */
+.feature-card {
+  height: 100%;
+  background: var(--bs-body-bg);
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  border-top: 5px solid var(--card-accent, #{$shelter});
+  border-radius: 14px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+}
+
+.card-evictions { --card-accent: #{$evict}; }
+.card-shelter   { --card-accent: #{$shelter}; }
+.card-match     { --card-accent: #{$slate}; }
+
+.feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--card-accent);
+  color: #fff;
+  font-size: 1.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.card-title {
+  margin-top: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.feature-card p {
+  margin-bottom: 0;
+}
+
+/* ---------- Preview image ---------- */
+.preview-img {
+  width: 100%;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------- Map page ---------- */
+.map-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 190px);
+  min-height: 520px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}

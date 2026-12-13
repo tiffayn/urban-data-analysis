@@ -1,0 +1,97 @@
+---
+pagetitle: "Is NYC's Family Shelter System Located Where Evictions Are?"
+toc: false
+---
+
+:::: {.hero}
+<p class="hero-kicker"><i class="bi bi-geo-alt-fill"></i> NYC community districts · January 2023 to October 2026</p>
+
+<h1 class="hero-title">Is NYC's Family Shelter System Located Where Evictions Are?</h1>
+
+<p class="hero-subtitle">A Community District Analysis</p>
+
+<p class="hero-lead">To better understand if our emergency shelter system is equipped to handle the high demand caused in part by high eviction rates, this report will investigate whether shelters are geographically located in areas where evictions are happening.</p>
+
+::: {.hero-buttons}
+[<i class="bi bi-map-fill"></i> Open the map](map.qmd){.btn .btn-hero-primary}
+[<i class="bi bi-journal-code"></i> Read the notebook](Final_Project_Part2.ipynb){.btn .btn-hero-secondary}
+:::
+::::
+
+::::: {.grid .feature-grid}
+
+:::: {.g-col-12 .g-col-md-4}
+::: {.feature-card .card-evictions}
+<div class="feature-icon"><i class="bi bi-door-open-fill"></i></div>
+<h3 class="card-title">Where evictions happen</h3>
+<p>Executed residential evictions by month, borough and community district, showing which parts of the city lose the most households.</p>
+:::
+::::
+
+:::: {.g-col-12 .g-col-md-4}
+::: {.feature-card .card-shelter}
+<div class="feature-icon"><i class="bi bi-building-fill"></i></div>
+<h3 class="card-title">Where families are sheltered</h3>
+<p>Average family shelter residents by district, split into standard shelter and commercial hotels, and how that mix changed over time.</p>
+:::
+::::
+
+:::: {.g-col-12 .g-col-md-4}
+::: {.feature-card .card-match}
+<div class="feature-icon"><i class="bi bi-bar-chart-line-fill"></i></div>
+<h3 class="card-title">How closely they match</h3>
+<p>Which districts host more or less shelter than their share of evictions, tested with a Spearman correlation and negative binomial regression.</p>
+:::
+::::
+
+:::::
+
+## A first look
+
+![Community district map from the analysis](images/map_preview.png){.preview-img fig-alt="Map of New York City community districts shaded by shelter and eviction counts"}
+
+## What you will learn
+
+- How executed evictions are distributed across months, boroughs and community districts
+- How family shelter use changed from 2023 to 2026, and how hotels differ from standard shelter
+- Which districts host more or less shelter than their share of evictions
+- How to test whether the two patterns are related, using a Spearman rank correlation, a negative binomial regression and an interaction model
+- What the limitations are, and what to check in a follow-up analysis
+
+## Data
+
+| Dataset | What it contains | How it is used |
+|:--|:--|:--|
+| Evictions (NYC Open Data) | Executed eviction records with dates and locations | Counting residential evictions by month, borough and community district |
+| Individual Census by Borough, Community District, and Shelter Facility Type (NYC Open Data) | Month-end counts of people in shelter by community district and facility type | Measuring where family shelter is located, with and without hotels |
+| Community District Boundaries (City of New York) | Map boundaries for the 59 community districts | Joining both datasets to places and drawing the maps |
+
+All three are available through [NYC Open Data](https://opendata.cityofnewyork.us/).
+
+## Run it yourself
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/tiffayn/urban-data-analysis.git
+   cd urban-data-analysis
+   ```
+
+2. **Create an environment and install the packages**
+
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+3. **Download the three datasets** from NYC Open Data into a `data/` folder, then update the file paths in the notebook's data-loading cells.
+
+4. **Run the notebook** (`Final_Project_Part2.ipynb`) from top to bottom. This also re-creates the saved map file.
+
+5. **Build the website** after [installing Quarto](https://quarto.org/docs/get-started/):
+
+   ```bash
+   quarto preview
+   quarto render
+   ```

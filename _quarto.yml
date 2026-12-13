@@ -1,0 +1,45 @@
+project:
+  type: website
+  output-dir: docs
+  render:
+    - index.qmd
+    - map.qmd
+    - Final_Project_Part2.ipynb
+  resources:
+    - my_eviction_shelter_map.html
+    - images/
+
+# The notebook's outputs are already saved inside it, and the data files only
+# exist on your computer, so Quarto must not try to re-run any code.
+execute:
+  enabled: false
+
+website:
+  title: "NYC Shelter & Evictions"
+  site-url: "https://tiffayn.github.io/urban-data-analysis/"
+  description: "Is NYC's family shelter system located where evictions are? A community district analysis."
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+        icon: house-fill
+      - href: map.qmd
+        text: Map
+        icon: map-fill
+      - href: Final_Project_Part2.ipynb
+        text: Notebook
+        icon: journal-code
+    right:
+      - icon: github
+        href: https://github.com/tiffayn/urban-data-analysis
+        aria-label: GitHub repository
+  page-footer:
+    left: "Data: NYC Open Data (Evictions; Individual Census by Borough, Community District, and Shelter Facility Type) and City of New York Community District Boundaries."
+    right: "Built with [Quarto](https://quarto.org) · [Source on GitHub](https://github.com/tiffayn/urban-data-analysis)"
+
+format:
+  html:
+    theme:
+      light: [flatly, styles.scss]
+      dark: [darkly, styles.scss]
+    smooth-scroll: true

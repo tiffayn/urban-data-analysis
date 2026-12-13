@@ -1,0 +1,20 @@
+numpy
+pandas
+geopandas
+shapely
+pyogrio
+mapclassify
+matplotlib
+seaborn
+scipy
+statsmodels
+plotly
+folium
+branca
+xyzservices
+
+# needed to open the notebook and render it with Quarto
+jupyter
+ipykernel
+nbformat
+nbclient

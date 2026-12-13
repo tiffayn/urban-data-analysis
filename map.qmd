@@ -1,0 +1,9 @@
+---
+title: "Interactive map"
+page-layout: full
+toc: false
+---
+
+**How to use it:** hover over a community district to see its numbers, and use the layer control in the map's top-right corner to switch layers. [Open the map in a new tab](my_eviction_shelter_map.html){target="_blank"}
+
+<iframe src="my_eviction_shelter_map.html" class="map-frame" title="Interactive map of family shelter and evictions by NYC community district" loading="lazy"></iframe>
