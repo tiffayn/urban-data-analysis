@@ -370,7 +370,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#spearman-rank-correlation-do-districts-with-more-evictions-also-host-more-family-shelter" id="toc-spearman-rank-correlation-do-districts-with-more-evictions-also-host-more-family-shelter" class="nav-link" data-scroll-target="#spearman-rank-correlation-do-districts-with-more-evictions-also-host-more-family-shelter">Spearman Rank Correlation: Do districts with more evictions also host more family shelter?</a></li>
   <li><a href="#negative-binomial-regression-how-strong-is-this-correlation-in-other-words-do-areas-with-2x-more-evictions-also-host-2x-more-residents" id="toc-negative-binomial-regression-how-strong-is-this-correlation-in-other-words-do-areas-with-2x-more-evictions-also-host-2x-more-residents" class="nav-link" data-scroll-target="#negative-binomial-regression-how-strong-is-this-correlation-in-other-words-do-areas-with-2x-more-evictions-also-host-2x-more-residents">Negative binomial regression: How strong is this correlation? In other words, do areas with 2x more evictions also host 2x more residents?</a>
   <ul class="collapse">
-  <li><a href="#further-understanding-the-interaction-of-hotels-using-ancova" id="toc-further-understanding-the-interaction-of-hotels-using-ancova" class="nav-link" data-scroll-target="#further-understanding-the-interaction-of-hotels-using-ancova">Further understanding the interaction of hotels using ANCOVA</a></li>
+  <li><a href="#further-understanding-the-interaction-of-hotels" id="toc-further-understanding-the-interaction-of-hotels" class="nav-link" data-scroll-target="#further-understanding-the-interaction-of-hotels">Further understanding the interaction of hotels</a></li>
   </ul></li>
   <li><a href="#conclusion-and-summary" id="toc-conclusion-and-summary" class="nav-link" data-scroll-target="#conclusion-and-summary">Conclusion and Summary</a>
   <ul class="collapse">
@@ -420,7 +420,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>New York City’s homelessness population has reached its highest levels since the Great Depression. In September 2026, roughly 97,000 people slept in shelters in the city. With an estimate of 350,000 people living without homes, this means thousands more are sleeping unsheltered in public spaces. (Roughly 250,000 are temporarily doubling up in the homes of others.) Of this count, 65% of those in shelters were members of homeless families.</p>
 <p>According to the Coalition for the Homeless, the primary reason people in NYC become homeless is the lack of affordable housing, and surveys of homeless families have identified the major immediate triggers of homelessness as eviction, overcrowded housing, domestic violence, job loss, and hazardous housing conditions.</p>
 <p>To begin to understand if our emergency shelter system is equipped to handle the high demand, this report will investigate whether shelters are geographically located in areas where they are most needed – specifically, where evictions are happening. Note that unfortunately, individual shelter locations are not publicly available; but, NYC Open Data does publish a shelter census, which tracks how many people are in shelters by community district and borough. This will act as the closest proxy for if there’s enough shelter in the areas with most demand: if an area with a high eviction share doesn’t have a proportional shelter census count, then it may be the case that this area may not have the shelter capacity necessary.</p>
-<p><strong>My main research question:</strong> Is emergency shelter in New York City placed in proportion to where evictions are happening? In other words, do community districts with a larger share of the city’s evictions also host a larger share of its family shelter residents, or does homeless shelter sit in different places than evictions?</p>
+<p><strong>My main research question:</strong> Is emergency shelter in New York City placed in proportion to (aka correlated with) where evictions are happening? In other words, do community districts with a larger share of the city’s evictions also host a larger share of its family shelter residents, or does homeless shelter sit in different places than evictions?</p>
 </section>
 <section id="datasets" class="level2">
 <h2 class="anchored" data-anchor-id="datasets">Datasets</h2>
@@ -438,8 +438,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="research-hypothesis" class="level2">
 <h2 class="anchored" data-anchor-id="research-hypothesis">Research Hypothesis</h2>
-<p>Shelter residents are not distributed in proportion to evictions. In a perfect system, a district with 5% of the city’s evictions would host roughly 5% of its family shelter residents. I am guessing that some high-eviction districts host far less than their share, while a few others host more.</p>
-<p>The null hypothesis is that shelter share matches eviction share.</p>
+<p>The null hypothesis is that placements of emergency shelters are not correlated with where evictions are happening.</p>
+<p>The alternative hypothesis is that there is a relationship: shelter residents ARE distributed in proportion to evictions. A district with 5% of the city’s evictions DOES host roughly 5% of its family shelter residents.</p>
+<p>Under this framework, ideally, we would hope to reject the null hypothesis, as this would mean the shelter system is relatively working in this respect!</p>
 </section>
 <section id="statistical-tests" class="level2">
 <h2 class="anchored" data-anchor-id="statistical-tests">Statistical Tests</h2>
@@ -766,6 +767,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>cd <span class="op">=</span> cd[cd[<span class="st">"BoroCD"</span>] <span class="op">%</span> <span class="dv">100</span> <span class="op">&lt;=</span> <span class="dv">18</span>][[<span class="st">"BoroCD"</span>, <span class="st">"geometry"</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+<p>Quick debugging.</p>
 <div id="705d8eb9" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -780,7 +782,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 Invalid shapes after repair:  0</code></pre>
 </div>
 </div>
-<p>Now that files are cleaned, prepare to spacially oin community district boundaries with the evictions dataset using the coordinates and boundary data.</p>
+<p>Now that files are cleaned, prepare to spacially join community district boundaries with the evictions dataset using the coordinates and boundary data.</p>
 <div id="1457fa82" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -793,6 +795,7 @@ Invalid shapes after repair:  0</code></pre>
 <span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>ev_pts <span class="op">=</span> gpd.GeoDataFrame(ev, geometry<span class="op">=</span><span class="st">'geometry'</span>, crs<span class="op">=</span><span class="st">"EPSG:4326"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+<p>Checking processed file.</p>
 <div id="64c138fe" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1015,6 +1018,7 @@ Invalid shapes after repair:  0</code></pre>
 <span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>agreement <span class="op">=</span> (inside[<span class="st">"BoroCD"</span>] <span class="op">==</span> inside[<span class="st">"cb_code"</span>]).mean()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+<p>Minor debugging.</p>
 <div id="c72c08ad" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1076,57 +1080,48 @@ Invalid shapes after repair:  0</code></pre>
 <h2 class="anchored" data-anchor-id="eviction-data-visualization-and-exploration">Eviction data visualization and exploration</h2>
 <section id="bar-chart-of-evictions-by-month-and-borough" class="level3">
 <h3 class="anchored" data-anchor-id="bar-chart-of-evictions-by-month-and-borough">Bar chart of evictions by month and borough</h3>
-<div id="0b2f4461" class="cell">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ev[<span class="st">"Executed Date"</span>].dtype)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>str</code></pre>
-</div>
-</div>
 <div id="7fad1288" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Count evictions in each individual month per borough</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>ev[<span class="st">"Executed Date"</span>] <span class="op">=</span> pd.to_datetime(ev[<span class="st">"Executed Date"</span>], errors<span class="op">=</span><span class="st">"coerce"</span>)</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>ev[<span class="st">"year_month"</span>] <span class="op">=</span> ev[<span class="st">"Executed Date"</span>].dt.to_period(<span class="st">"M"</span>)</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> (ev.groupby([<span class="st">"year_month"</span>, <span class="st">"BOROUGH"</span>]).size()</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>              .unstack(<span class="st">"BOROUGH"</span>, fill_value<span class="op">=</span><span class="dv">0</span>))</span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Make sure every month in the window is present</span></span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>full_window <span class="op">=</span> pd.period_range(<span class="st">"2023-01"</span>, <span class="st">"2026-10"</span>, freq<span class="op">=</span><span class="st">"M"</span>)</span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> counts.reindex(full_window, fill_value<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Average the monthly counts by calendar month</span></span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>monthly_avg <span class="op">=</span> counts.groupby(counts.index.month).mean()</span>
-<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Grouped bar chart: 12 sections, one bar per borough</span></span>
-<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>month_labels <span class="op">=</span> [<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>,</span>
-<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>                <span class="st">"Jul"</span>, <span class="st">"Aug"</span>, <span class="st">"Sep"</span>, <span class="st">"Oct"</span>, <span class="st">"Nov"</span>, <span class="st">"Dec"</span>]</span>
-<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>n_boro <span class="op">=</span> monthly_avg.shape[<span class="dv">1</span>]</span>
-<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>width <span class="op">=</span> <span class="fl">0.8</span> <span class="op">/</span> n_boro</span>
-<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.arange(<span class="dv">12</span>)</span>
-<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">13</span>, <span class="dv">6</span>))</span>
-<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, boro <span class="kw">in</span> <span class="bu">enumerate</span>(monthly_avg.columns):</span>
-<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a>    ax.bar(x <span class="op">+</span> i <span class="op">*</span> width <span class="op">-</span> <span class="fl">0.4</span> <span class="op">+</span> width <span class="op">/</span> <span class="dv">2</span>, monthly_avg[boro], width, label<span class="op">=</span>boro)</span>
-<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(x)</span>
-<span id="cb26-26"><a href="#cb26-26" aria-hidden="true" tabindex="-1"></a>ax.set_xticklabels(month_labels)</span>
-<span id="cb26-27"><a href="#cb26-27" aria-hidden="true" tabindex="-1"></a><span class="co">#ax.set_title("Average monthly executed residential evictions by borough, Jan 2023 to Oct 2026")</span></span>
-<span id="cb26-28"><a href="#cb26-28" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Month"</span>)</span>
-<span id="cb26-29"><a href="#cb26-29" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Average executed evictions in that month"</span>)</span>
-<span id="cb26-30"><a href="#cb26-30" aria-hidden="true" tabindex="-1"></a>ax.legend(title<span class="op">=</span><span class="st">"Borough"</span>)</span>
-<span id="cb26-31"><a href="#cb26-31" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">0</span>, <span class="fl">1.03</span>, <span class="st">"Average monthly executed residential evictions by borough, Jan 2023 to Oct 2026"</span>,</span>
-<span id="cb26-32"><a href="#cb26-32" aria-hidden="true" tabindex="-1"></a>        transform<span class="op">=</span>ax.transAxes, fontsize<span class="op">=</span><span class="dv">16</span>, color<span class="op">=</span><span class="st">"#555555"</span>)</span>
-<span id="cb26-33"><a href="#cb26-33" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb26-34"><a href="#cb26-34" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Count evictions in each individual month per borough</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>ev[<span class="st">"Executed Date"</span>] <span class="op">=</span> pd.to_datetime(ev[<span class="st">"Executed Date"</span>], errors<span class="op">=</span><span class="st">"coerce"</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>ev[<span class="st">"year_month"</span>] <span class="op">=</span> ev[<span class="st">"Executed Date"</span>].dt.to_period(<span class="st">"M"</span>)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> (ev.groupby([<span class="st">"year_month"</span>, <span class="st">"BOROUGH"</span>]).size()</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>              .unstack(<span class="st">"BOROUGH"</span>, fill_value<span class="op">=</span><span class="dv">0</span>))</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Make sure every month in the window is present</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>full_window <span class="op">=</span> pd.period_range(<span class="st">"2023-01"</span>, <span class="st">"2026-10"</span>, freq<span class="op">=</span><span class="st">"M"</span>)</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> counts.reindex(full_window, fill_value<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Average the monthly counts by calendar month</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>monthly_avg <span class="op">=</span> counts.groupby(counts.index.month).mean()</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Grouped bar chart: 12 sections, one bar per borough</span></span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>month_labels <span class="op">=</span> [<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>,</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>                <span class="st">"Jul"</span>, <span class="st">"Aug"</span>, <span class="st">"Sep"</span>, <span class="st">"Oct"</span>, <span class="st">"Nov"</span>, <span class="st">"Dec"</span>]</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>n_boro <span class="op">=</span> monthly_avg.shape[<span class="dv">1</span>]</span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a>width <span class="op">=</span> <span class="fl">0.8</span> <span class="op">/</span> n_boro</span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.arange(<span class="dv">12</span>)</span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">13</span>, <span class="dv">6</span>))</span>
+<span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, boro <span class="kw">in</span> <span class="bu">enumerate</span>(monthly_avg.columns):</span>
+<span id="cb24-23"><a href="#cb24-23" aria-hidden="true" tabindex="-1"></a>    ax.bar(x <span class="op">+</span> i <span class="op">*</span> width <span class="op">-</span> <span class="fl">0.4</span> <span class="op">+</span> width <span class="op">/</span> <span class="dv">2</span>, monthly_avg[boro], width, label<span class="op">=</span>boro)</span>
+<span id="cb24-24"><a href="#cb24-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(x)</span>
+<span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a>ax.set_xticklabels(month_labels)</span>
+<span id="cb24-27"><a href="#cb24-27" aria-hidden="true" tabindex="-1"></a><span class="co">#ax.set_title("Average monthly executed residential evictions by borough, Jan 2023 to Oct 2026")</span></span>
+<span id="cb24-28"><a href="#cb24-28" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Month"</span>)</span>
+<span id="cb24-29"><a href="#cb24-29" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Average executed evictions in that month"</span>)</span>
+<span id="cb24-30"><a href="#cb24-30" aria-hidden="true" tabindex="-1"></a>ax.legend(title<span class="op">=</span><span class="st">"Borough"</span>)</span>
+<span id="cb24-31"><a href="#cb24-31" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">0</span>, <span class="fl">1.03</span>, <span class="st">"Average monthly executed residential evictions by borough, Jan 2023 to Oct 2026"</span>,</span>
+<span id="cb24-32"><a href="#cb24-32" aria-hidden="true" tabindex="-1"></a>        transform<span class="op">=</span>ax.transAxes, fontsize<span class="op">=</span><span class="dv">16</span>, color<span class="op">=</span><span class="st">"#555555"</span>)</span>
+<span id="cb24-33"><a href="#cb24-33" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb24-34"><a href="#cb24-34" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="Final_Project_Part2_files/figure-html/cell-23-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="Final_Project_Part2_files/figure-html/cell-22-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1135,20 +1130,21 @@ Invalid shapes after repair:  0</code></pre>
 </section>
 <section id="heatmap-of-evictions-by-community-district" class="level3">
 <h3 class="anchored" data-anchor-id="heatmap-of-evictions-by-community-district">Heatmap of evictions by community district</h3>
+<p>Attach the eviction counts to the district shapes, and perform a left join to keep all eviction counts. Then generate map!</p>
 <div id="c3682a41" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Attach the eviction counts to the district shapes, left join to keep all eviction counts</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co"># cd = the 59 district boundaries; E = the counts table; BoroCD = the matching column.</span></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>df_map <span class="op">=</span> cd.merge(E, on<span class="op">=</span><span class="st">"BoroCD"</span>, how<span class="op">=</span><span class="st">"left"</span>)</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Districts with no match get blanks; those really mean zero evictions.</span></span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>df_map[<span class="st">"evictions"</span>] <span class="op">=</span> df_map[<span class="st">"evictions"</span>].fillna(<span class="dv">0</span>)</span>
-<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Checking my work</span></span>
-<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">type</span>(df_map))       <span class="co"># should say GeoDataFrame</span></span>
-<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(df_map))        <span class="co"># should be 59</span></span>
-<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df_map[<span class="st">"evictions"</span>].<span class="bu">sum</span>())   <span class="co"># should be about 50248</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Attach the eviction counts to the district shapes, left join to keep all eviction counts</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="co"># cd = the 59 district boundaries; E = the counts table; BoroCD = the matching column.</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>df_map <span class="op">=</span> cd.merge(E, on<span class="op">=</span><span class="st">"BoroCD"</span>, how<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Districts with no match get blanks; those really mean zero evictions.</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>df_map[<span class="st">"evictions"</span>] <span class="op">=</span> df_map[<span class="st">"evictions"</span>].fillna(<span class="dv">0</span>)</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Checking my work</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">type</span>(df_map))       <span class="co"># should say GeoDataFrame</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(df_map))        <span class="co"># should be 59</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df_map[<span class="st">"evictions"</span>].<span class="bu">sum</span>())   <span class="co"># should be about 50248</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>&lt;class 'geopandas.geodataframe.GeoDataFrame'&gt;
@@ -1159,41 +1155,41 @@ Invalid shapes after repair:  0</code></pre>
 <div id="55c05863" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">8</span>), dpi<span class="op">=</span><span class="dv">150</span>)</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>df_map.plot(column<span class="op">=</span><span class="st">"evictions"</span>,</span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>            cmap<span class="op">=</span><span class="st">"YlOrRd"</span>,              <span class="co"># light = fewer evictions, dark = more</span></span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>            scheme<span class="op">=</span><span class="st">"quantiles"</span>,</span>
-<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>            k<span class="op">=</span><span class="dv">5</span>,</span>
-<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>            legend<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>            legend_kwds<span class="op">=</span>{</span>
-<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>                <span class="st">"loc"</span>: <span class="st">"upper left"</span>,</span>
-<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>                <span class="st">"title"</span>: <span class="st">"Executed evictions"</span>,</span>
-<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>                <span class="st">"fmt"</span>: <span class="st">"</span><span class="sc">{:,.0f}</span><span class="st">"</span>,</span>
-<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>                <span class="st">"frameon"</span>: <span class="va">False</span>,</span>
-<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>                <span class="st">"fontsize"</span>: <span class="dv">10</span>,</span>
-<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>                <span class="st">"title_fontsize"</span>: <span class="fl">10.5</span>,</span>
-<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>            },</span>
-<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>            edgecolor<span class="op">=</span><span class="st">"white"</span>,</span>
-<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>            linewidth<span class="op">=</span><span class="fl">0.4</span>,</span>
-<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>            ax<span class="op">=</span>ax)</span>
-<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>ax.set_axis_off()</span>
-<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Left-aligned title with a subtitle, matching the line chart</span></span>
-<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Executed residential evictions by community district"</span>,</span>
-<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a>             loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">15</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>, pad<span class="op">=</span><span class="dv">28</span>)</span>
-<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">0</span>, <span class="fl">1.03</span>, <span class="st">"Total evictions, January 2023 to October 2026"</span>,</span>
-<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a>        transform<span class="op">=</span>ax.transAxes, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#555555"</span>)</span>
-<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-28"><a href="#cb29-28" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb29-29"><a href="#cb29-29" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">"evictions_map.png"</span>, dpi<span class="op">=</span><span class="dv">300</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
-<span id="cb29-30"><a href="#cb29-30" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">8</span>), dpi<span class="op">=</span><span class="dv">150</span>)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>df_map.plot(column<span class="op">=</span><span class="st">"evictions"</span>,</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>            cmap<span class="op">=</span><span class="st">"YlOrRd"</span>,              <span class="co"># light = fewer evictions, dark = more</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>            scheme<span class="op">=</span><span class="st">"quantiles"</span>,</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>            k<span class="op">=</span><span class="dv">5</span>,</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>            legend<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>            legend_kwds<span class="op">=</span>{</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>                <span class="st">"loc"</span>: <span class="st">"upper left"</span>,</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>                <span class="st">"title"</span>: <span class="st">"Executed evictions"</span>,</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>                <span class="st">"fmt"</span>: <span class="st">"</span><span class="sc">{:,.0f}</span><span class="st">"</span>,</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>                <span class="st">"frameon"</span>: <span class="va">False</span>,</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>                <span class="st">"fontsize"</span>: <span class="dv">10</span>,</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>                <span class="st">"title_fontsize"</span>: <span class="fl">10.5</span>,</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>            },</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>            edgecolor<span class="op">=</span><span class="st">"white"</span>,</span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>            linewidth<span class="op">=</span><span class="fl">0.4</span>,</span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>            ax<span class="op">=</span>ax)</span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>ax.set_axis_off()</span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Left-aligned title with a subtitle, matching the line chart</span></span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Executed residential evictions by community district"</span>,</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a>             loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">15</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>, pad<span class="op">=</span><span class="dv">28</span>)</span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">0</span>, <span class="fl">1.03</span>, <span class="st">"Total evictions, January 2023 to October 2026"</span>,</span>
+<span id="cb27-26"><a href="#cb27-26" aria-hidden="true" tabindex="-1"></a>        transform<span class="op">=</span>ax.transAxes, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#555555"</span>)</span>
+<span id="cb27-27"><a href="#cb27-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-28"><a href="#cb27-28" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb27-29"><a href="#cb27-29" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">"evictions_map.png"</span>, dpi<span class="op">=</span><span class="dv">300</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
+<span id="cb27-30"><a href="#cb27-30" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="Final_Project_Part2_files/figure-html/cell-25-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="Final_Project_Part2_files/figure-html/cell-24-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1204,19 +1200,20 @@ Invalid shapes after repair:  0</code></pre>
 </section>
 <section id="prepping-the-individual-census-file-creating-a-new-borocd-code-and-joining-onto-the-evictions-by-cd-file" class="level2">
 <h2 class="anchored" data-anchor-id="prepping-the-individual-census-file-creating-a-new-borocd-code-and-joining-onto-the-evictions-by-cd-file">Prepping the Individual Census file, creating a new ‘BoroCD’ code, and joining onto the Evictions by CD file</h2>
+<p>Start with some file cleaning.</p>
 <div id="3b7a9caf" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>shelter_census <span class="op">=</span> shelter_census</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="co"># dtype=str reads everything as text. The numbers contain commas (like "1,457"), so I want to read everything as a string and convert it myself later</span></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>census <span class="op">=</span> pd.read_csv(shelter_census, dtype<span class="op">=</span><span class="bu">str</span>)</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>census.columns <span class="op">=</span> census.columns.<span class="bu">str</span>.strip()  </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>shelter_census <span class="op">=</span> shelter_census</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="co"># dtype=str reads everything as text. The numbers contain commas (like "1,457"), so I want to read everything as a string and convert it myself later</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>census <span class="op">=</span> pd.read_csv(shelter_census, dtype<span class="op">=</span><span class="bu">str</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>census.columns <span class="op">=</span> census.columns.<span class="bu">str</span>.strip()  </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div id="f3fe77cf" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>census.sample(<span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>census.sample(<span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display" data-execution_count="27">
 <div>
@@ -1316,15 +1313,14 @@ Invalid shapes after repair:  0</code></pre>
 </div>
 </div>
 </div>
-<p>File cleaning!</p>
 <div id="510550d5" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co">#again, create datetime object!</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>census[<span class="st">"date"</span>] <span class="op">=</span> pd.to_datetime(census[<span class="st">"Report Date"</span>], <span class="bu">format</span><span class="op">=</span><span class="st">"%m/</span><span class="sc">%d</span><span class="st">/%Y"</span>)</span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="co">#remove any rows that don't have a community district</span></span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>census <span class="op">=</span> census.dropna(subset<span class="op">=</span>[<span class="st">"Community Districts"</span>]).copy()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co">#again, create datetime object!</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>census[<span class="st">"date"</span>] <span class="op">=</span> pd.to_datetime(census[<span class="st">"Report Date"</span>], <span class="bu">format</span><span class="op">=</span><span class="st">"%m/</span><span class="sc">%d</span><span class="st">/%Y"</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="co">#remove any rows that don't have a community district</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>census <span class="op">=</span> census.dropna(subset<span class="op">=</span>[<span class="st">"Community Districts"</span>]).copy()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>This file tracks shelter census by the type of census: Adult only shelters, Adult only hotels, family shelters, family hotels, etc.</p>
@@ -1332,32 +1328,32 @@ Invalid shapes after repair:  0</code></pre>
 <div id="c848dd80" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co">#convert facility columns to numbers instead of strings</span></span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>facility_cols <span class="op">=</span> [</span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adult Family Commercial Hotel"</span>, <span class="st">"Adult Family Shelter"</span>,</span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adult Shelter"</span>, <span class="st">"Adult Shelter Commercial Hotel"</span>,</span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Family Cluster"</span>,</span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Family with Children Commercial Hotel"</span>, <span class="st">"Family with Children Shelter"</span>,</span>
-<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>]</span>
-<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a><span class="co">#turns text into numbers, and also if no one stayed in a facility, turn the blank into a 0</span></span>
-<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> col <span class="kw">in</span> facility_cols:</span>
-<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>    census[col] <span class="op">=</span> (pd.to_numeric(census[col].<span class="bu">str</span>.replace(<span class="st">","</span>, <span class="st">""</span>, regex<span class="op">=</span><span class="va">False</span>),</span>
-<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>                                 errors<span class="op">=</span><span class="st">"coerce"</span>)</span>
-<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>                   .fillna(<span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co">#convert facility columns to numbers instead of strings</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>facility_cols <span class="op">=</span> [</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adult Family Commercial Hotel"</span>, <span class="st">"Adult Family Shelter"</span>,</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adult Shelter"</span>, <span class="st">"Adult Shelter Commercial Hotel"</span>,</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Family Cluster"</span>,</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Family with Children Commercial Hotel"</span>, <span class="st">"Family with Children Shelter"</span>,</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="co">#turns text into numbers, and also if no one stayed in a facility, turn the blank into a 0</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> col <span class="kw">in</span> facility_cols:</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>    census[col] <span class="op">=</span> (pd.to_numeric(census[col].<span class="bu">str</span>.replace(<span class="st">","</span>, <span class="st">""</span>, regex<span class="op">=</span><span class="va">False</span>),</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>                                 errors<span class="op">=</span><span class="st">"coerce"</span>)</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>                   .fillna(<span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div id="1171b0f8" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co">#I want to sum up the "Family" totals only. </span></span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="co"># This is because an eviction removes a household from its home, so family shelter is the like-for-like comparison. Adult shelters house single adults, many of whom arrive from the street or institutions, and large adult sites are often placed for different reasons.</span></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="co"># axis=1 means "add across the columns of each row."</span></span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>census[<span class="st">"family_total"</span>] <span class="op">=</span> census[[<span class="st">"Family with Children Shelter"</span>,</span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"Family with Children Commercial Hotel"</span>,</span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"Family Cluster"</span>]].<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)   <span class="co"># MAIN measure</span></span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>census[<span class="st">"shelter_only"</span>] <span class="op">=</span> census[<span class="st">"Family with Children Shelter"</span>]   <span class="co"># if we want to measure ONLY shelters later on, since hotels are different</span></span>
-<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>census[<span class="st">"all_total"</span>] <span class="op">=</span> census[facility_cols].<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co">#I want to sum up the "Family" totals only. </span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="co"># This is because an eviction removes a household from its home, so family shelter is the like-for-like comparison. Adult shelters house single adults, many of whom arrive from the street or institutions, and large adult sites are often placed for different reasons.</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="co"># axis=1 means "add across the columns of each row."</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>census[<span class="st">"family_total"</span>] <span class="op">=</span> census[[<span class="st">"Family with Children Shelter"</span>,</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"Family with Children Commercial Hotel"</span>,</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"Family Cluster"</span>]].<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)   <span class="co"># MAIN measure</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>census[<span class="st">"shelter_only"</span>] <span class="op">=</span> census[<span class="st">"Family with Children Shelter"</span>]   <span class="co"># if we want to measure ONLY shelters later on, since hotels are different</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>census[<span class="st">"all_total"</span>] <span class="op">=</span> census[facility_cols].<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <section id="graph-use-of-each-shelter-type-over-time" class="level3">
@@ -1365,57 +1361,57 @@ Invalid shapes after repair:  0</code></pre>
 <div id="b5604b4f" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co">#create a copy of my df, but grouped by date so I can analyze over time.</span></span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>census_copy <span class="op">=</span> census.copy()</span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>census_graph <span class="op">=</span> census_copy.groupby(<span class="st">"date"</span>)[facility_cols].<span class="bu">sum</span>()</span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>census_graph <span class="op">=</span> census_graph.sort_index() </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co">#create a copy of my df, but grouped by date so I can analyze over time.</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>census_copy <span class="op">=</span> census.copy()</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>census_graph <span class="op">=</span> census_copy.groupby(<span class="st">"date"</span>)[facility_cols].<span class="bu">sum</span>()</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>census_graph <span class="op">=</span> census_graph.sort_index() </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div id="ce3ff3f4" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.ticker <span class="im">import</span> StrMethodFormatter</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="co"># One color per column, assigned in order</span></span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>palette <span class="op">=</span> [<span class="st">"#4E79A7"</span>, <span class="st">"#F28E2B"</span>, <span class="st">"#59A14F"</span>, <span class="st">"#E15759"</span>, <span class="st">"#B07AA1"</span>, <span class="st">"#8C6D31"</span>, <span class="st">"#D37295"</span>, <span class="st">"#76B7B2"</span>]</span>
-<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">13</span>, <span class="dv">6</span>), dpi<span class="op">=</span><span class="dv">150</span>)</span>
-<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, col <span class="kw">in</span> <span class="bu">enumerate</span>(census_graph.columns):</span>
-<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>    ax.plot(census_graph.index, census_graph[col],</span>
-<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>            label<span class="op">=</span>col, color<span class="op">=</span>palette[i <span class="op">%</span> <span class="bu">len</span>(palette)], linewidth<span class="op">=</span><span class="fl">2.2</span>, zorder<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Clean look: light gridlines, no box, no tick marks</span></span>
-<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">"y"</span>, color<span class="op">=</span><span class="st">"#E5E5E5"</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>, zorder<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>ax.set_axisbelow(<span class="va">True</span>)</span>
-<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> side <span class="kw">in</span> [<span class="st">"top"</span>, <span class="st">"right"</span>, <span class="st">"left"</span>]:</span>
-<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>    ax.spines[side].set_visible(<span class="va">False</span>)</span>
-<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a>ax.tick_params(axis<span class="op">=</span><span class="st">"both"</span>, length<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>ax.tick_params(axis<span class="op">=</span><span class="st">"y"</span>, labelsize<span class="op">=</span><span class="dv">10</span>, colors<span class="op">=</span><span class="st">"#555555"</span>)</span>
-<span id="cb36-19"><a href="#cb36-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-20"><a href="#cb36-20" aria-hidden="true" tabindex="-1"></a>ax.yaxis.set_major_formatter(StrMethodFormatter(<span class="st">"</span><span class="sc">{x:,.0f}</span><span class="st">"</span>))</span>
-<span id="cb36-21"><a href="#cb36-21" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(bottom<span class="op">=</span><span class="dv">0</span>)                      <span class="co"># fixes the axis dipping below zero</span></span>
-<span id="cb36-22"><a href="#cb36-22" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">""</span>)                          <span class="co"># month labels are self-explanatory</span></span>
-<span id="cb36-23"><a href="#cb36-23" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"People in shelter"</span>, color<span class="op">=</span><span class="st">"#555555"</span>)</span>
-<span id="cb36-24"><a href="#cb36-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-25"><a href="#cb36-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Left-aligned title with a subtitle</span></span>
-<span id="cb36-26"><a href="#cb36-26" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"People in shelter by facility type"</span>,</span>
-<span id="cb36-27"><a href="#cb36-27" aria-hidden="true" tabindex="-1"></a>             loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">15</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>, pad<span class="op">=</span><span class="dv">28</span>)</span>
-<span id="cb36-28"><a href="#cb36-28" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">0</span>, <span class="fl">1.03</span>, <span class="st">"Month-end snapshots, January 2023 to October 2026"</span>,</span>
-<span id="cb36-29"><a href="#cb36-29" aria-hidden="true" tabindex="-1"></a>        transform<span class="op">=</span>ax.transAxes, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#555555"</span>)</span>
-<span id="cb36-30"><a href="#cb36-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-31"><a href="#cb36-31" aria-hidden="true" tabindex="-1"></a><span class="co"># Legend outside, no frame</span></span>
-<span id="cb36-32"><a href="#cb36-32" aria-hidden="true" tabindex="-1"></a>ax.legend(title<span class="op">=</span><span class="st">"Facility type"</span>, frameon<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb36-33"><a href="#cb36-33" aria-hidden="true" tabindex="-1"></a>          bbox_to_anchor<span class="op">=</span>(<span class="fl">1.02</span>, <span class="dv">1</span>), loc<span class="op">=</span><span class="st">"upper left"</span>, fontsize<span class="op">=</span><span class="dv">10</span>, title_fontsize<span class="op">=</span><span class="fl">10.5</span>)</span>
-<span id="cb36-34"><a href="#cb36-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-35"><a href="#cb36-35" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb36-36"><a href="#cb36-36" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">"shelter_usage_over_time.png"</span>, dpi<span class="op">=</span><span class="dv">300</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
-<span id="cb36-37"><a href="#cb36-37" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.ticker <span class="im">import</span> StrMethodFormatter</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="co"># One color per column, assigned in order</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>palette <span class="op">=</span> [<span class="st">"#4E79A7"</span>, <span class="st">"#F28E2B"</span>, <span class="st">"#59A14F"</span>, <span class="st">"#E15759"</span>, <span class="st">"#B07AA1"</span>, <span class="st">"#8C6D31"</span>, <span class="st">"#D37295"</span>, <span class="st">"#76B7B2"</span>]</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">13</span>, <span class="dv">6</span>), dpi<span class="op">=</span><span class="dv">150</span>)</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, col <span class="kw">in</span> <span class="bu">enumerate</span>(census_graph.columns):</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>    ax.plot(census_graph.index, census_graph[col],</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>            label<span class="op">=</span>col, color<span class="op">=</span>palette[i <span class="op">%</span> <span class="bu">len</span>(palette)], linewidth<span class="op">=</span><span class="fl">2.2</span>, zorder<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Clean look: light gridlines, no box, no tick marks</span></span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">"y"</span>, color<span class="op">=</span><span class="st">"#E5E5E5"</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>, zorder<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>ax.set_axisbelow(<span class="va">True</span>)</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> side <span class="kw">in</span> [<span class="st">"top"</span>, <span class="st">"right"</span>, <span class="st">"left"</span>]:</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>    ax.spines[side].set_visible(<span class="va">False</span>)</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>ax.tick_params(axis<span class="op">=</span><span class="st">"both"</span>, length<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>ax.tick_params(axis<span class="op">=</span><span class="st">"y"</span>, labelsize<span class="op">=</span><span class="dv">10</span>, colors<span class="op">=</span><span class="st">"#555555"</span>)</span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>ax.yaxis.set_major_formatter(StrMethodFormatter(<span class="st">"</span><span class="sc">{x:,.0f}</span><span class="st">"</span>))</span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(bottom<span class="op">=</span><span class="dv">0</span>)                      <span class="co"># fixes the axis dipping below zero</span></span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">""</span>)                          <span class="co"># month labels are self-explanatory</span></span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"People in shelter"</span>, color<span class="op">=</span><span class="st">"#555555"</span>)</span>
+<span id="cb34-24"><a href="#cb34-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-25"><a href="#cb34-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Left-aligned title with a subtitle</span></span>
+<span id="cb34-26"><a href="#cb34-26" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"People in shelter by facility type"</span>,</span>
+<span id="cb34-27"><a href="#cb34-27" aria-hidden="true" tabindex="-1"></a>             loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">15</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>, pad<span class="op">=</span><span class="dv">28</span>)</span>
+<span id="cb34-28"><a href="#cb34-28" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">0</span>, <span class="fl">1.03</span>, <span class="st">"Month-end snapshots, January 2023 to October 2026"</span>,</span>
+<span id="cb34-29"><a href="#cb34-29" aria-hidden="true" tabindex="-1"></a>        transform<span class="op">=</span>ax.transAxes, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#555555"</span>)</span>
+<span id="cb34-30"><a href="#cb34-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-31"><a href="#cb34-31" aria-hidden="true" tabindex="-1"></a><span class="co"># Legend outside, no frame</span></span>
+<span id="cb34-32"><a href="#cb34-32" aria-hidden="true" tabindex="-1"></a>ax.legend(title<span class="op">=</span><span class="st">"Facility type"</span>, frameon<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb34-33"><a href="#cb34-33" aria-hidden="true" tabindex="-1"></a>          bbox_to_anchor<span class="op">=</span>(<span class="fl">1.02</span>, <span class="dv">1</span>), loc<span class="op">=</span><span class="st">"upper left"</span>, fontsize<span class="op">=</span><span class="dv">10</span>, title_fontsize<span class="op">=</span><span class="fl">10.5</span>)</span>
+<span id="cb34-34"><a href="#cb34-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-35"><a href="#cb34-35" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb34-36"><a href="#cb34-36" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">"shelter_usage_over_time.png"</span>, dpi<span class="op">=</span><span class="dv">300</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
+<span id="cb34-37"><a href="#cb34-37" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="Final_Project_Part2_files/figure-html/cell-32-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="Final_Project_Part2_files/figure-html/cell-31-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1434,44 +1430,45 @@ Invalid shapes after repair:  0</code></pre>
 </section>
 <section id="build-a-borough-x-community-district-code-so-i-can-match-it-with-the-eviction-by-dc-file" class="level2">
 <h2 class="anchored" data-anchor-id="build-a-borough-x-community-district-code-so-i-can-match-it-with-the-eviction-by-dc-file">Build a Borough x Community District Code so I can match it with the Eviction by DC file</h2>
+<p>The CD number in the census file alone repeats across boroughs (every borough has a CD 1), so we combine borough and CD to make a unique code (Bronx CD 4 = 204), to match with the Community District file.</p>
 <div id="fd07daf2" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The CD number alone repeats across boroughs (every borough has a CD 1), so we combine borough and CD to make a unique code (Bronx CD 4 = 204).</span></span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>boro_code <span class="op">=</span> {<span class="st">"Manhattan"</span>: <span class="dv">1</span>, <span class="st">"Bronx"</span>: <span class="dv">2</span>, <span class="st">"Brooklyn"</span>: <span class="dv">3</span>, <span class="st">"Queens"</span>: <span class="dv">4</span>, <span class="st">"Staten Island"</span>: <span class="dv">5</span>}</span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>census[<span class="st">"BoroCD"</span>] <span class="op">=</span> (census[<span class="st">"Borough"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.title().<span class="bu">map</span>(boro_code) <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>                    <span class="op">+</span> pd.to_numeric(census[<span class="st">"Community Districts"</span>]).astype(<span class="bu">int</span>)) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The CD number alone repeats across boroughs (every borough has a CD 1), so we combine borough and CD to make a unique code (Bronx CD 4 = 204).</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>boro_code <span class="op">=</span> {<span class="st">"Manhattan"</span>: <span class="dv">1</span>, <span class="st">"Bronx"</span>: <span class="dv">2</span>, <span class="st">"Brooklyn"</span>: <span class="dv">3</span>, <span class="st">"Queens"</span>: <span class="dv">4</span>, <span class="st">"Staten Island"</span>: <span class="dv">5</span>}</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>census[<span class="st">"BoroCD"</span>] <span class="op">=</span> (census[<span class="st">"Borough"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.title().<span class="bu">map</span>(boro_code) <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>                    <span class="op">+</span> pd.to_numeric(census[<span class="st">"Community Districts"</span>]).astype(<span class="bu">int</span>)) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div id="25a27e63" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>n_months <span class="op">=</span> census[<span class="st">"date"</span>].nunique()</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="co"># A district only has a row in a month if it hosted some shelter.</span></span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="co"># A missing month means zero. So I will add up all months and divide by the total number of months, rather than using .mean(), which would only average the months where a row exists and overemphasize districts that appear rarely.</span></span>
-<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> (census.groupby(<span class="st">"BoroCD"</span>)[[<span class="st">"family_total"</span>, <span class="st">"shelter_only"</span>, <span class="st">"all_total"</span>]].<span class="bu">sum</span>()</span>
-<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>     <span class="op">/</span> n_months).reset_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>n_months <span class="op">=</span> census[<span class="st">"date"</span>].nunique()</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="co"># A district only has a row in a month if it hosted some shelter.</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="co"># A missing month means zero. So I will add up all months and divide by the total number of months, rather than using .mean(), which would only average the months where a row exists and overemphasize districts that appear rarely.</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> (census.groupby(<span class="st">"BoroCD"</span>)[[<span class="st">"family_total"</span>, <span class="st">"shelter_only"</span>, <span class="st">"all_total"</span>]].<span class="bu">sum</span>()</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>     <span class="op">/</span> n_months).reset_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div id="55016e1e" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Join this census file to the evictions per CD file so we have one big file!</span></span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> (cd.merge(E, on<span class="op">=</span><span class="st">"BoroCD"</span>, how<span class="op">=</span><span class="st">"left"</span>)</span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>        .merge(S, on<span class="op">=</span><span class="st">"BoroCD"</span>, how<span class="op">=</span><span class="st">"left"</span>))</span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Districts with no match get blanks; those really mean zero.</span></span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>num_cols <span class="op">=</span> [<span class="st">"evictions"</span>, <span class="st">"family_total"</span>, <span class="st">"shelter_only"</span>, <span class="st">"all_total"</span>]</span>
-<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>df[num_cols] <span class="op">=</span> df[num_cols].fillna(<span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Join this census file to the evictions per CD file so we have one big file!</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> (cd.merge(E, on<span class="op">=</span><span class="st">"BoroCD"</span>, how<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>        .merge(S, on<span class="op">=</span><span class="st">"BoroCD"</span>, how<span class="op">=</span><span class="st">"left"</span>))</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Districts with no match get blanks; those really mean zero.</span></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>num_cols <span class="op">=</span> [<span class="st">"evictions"</span>, <span class="st">"family_total"</span>, <span class="st">"shelter_only"</span>, <span class="st">"all_total"</span>]</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>df[num_cols] <span class="op">=</span> df[num_cols].fillna(<span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div id="a3ada662" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save: a plain CSV for checking, and a file for mapping</span></span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>df.drop(columns<span class="op">=</span><span class="st">"geometry"</span>).to_csv(<span class="st">"cd_table.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>df.to_file(<span class="st">"cd_table.gpkg"</span>, driver<span class="op">=</span><span class="st">"GPKG"</span>)   <span class="co"># keeps the shapes for the map step</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save: a plain CSV for checking, and a file for mapping</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>df.drop(columns<span class="op">=</span><span class="st">"geometry"</span>).to_csv(<span class="st">"cd_table.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>df.to_file(<span class="st">"cd_table.gpkg"</span>, driver<span class="op">=</span><span class="st">"GPKG"</span>)   <span class="co"># keeps the shapes for the map step</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -1480,69 +1477,70 @@ Invalid shapes after repair:  0</code></pre>
 <div id="32cc8a86" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">8</span>), dpi<span class="op">=</span><span class="dv">150</span>)</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>df.plot(column<span class="op">=</span><span class="st">"family_total"</span>,</span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>        cmap<span class="op">=</span><span class="st">"YlGnBu"</span>,                  <span class="co"># light = less shelter, dark = more</span></span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>        scheme<span class="op">=</span><span class="st">"quantiles"</span>,</span>
-<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>        k<span class="op">=</span><span class="dv">5</span>,</span>
-<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>        legend<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>        legend_kwds<span class="op">=</span>{</span>
-<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">"loc"</span>: <span class="st">"upper left"</span>,</span>
-<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>            <span class="st">"title"</span>: <span class="st">"Avg. family shelter residents"</span>,</span>
-<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"fmt"</span>: <span class="st">"</span><span class="sc">{:,.0f}</span><span class="st">"</span>,</span>
-<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">"frameon"</span>: <span class="va">False</span>,</span>
-<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>            <span class="st">"fontsize"</span>: <span class="dv">10</span>,</span>
-<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>            <span class="st">"title_fontsize"</span>: <span class="fl">10.5</span>,</span>
-<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>        },</span>
-<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a>        edgecolor<span class="op">=</span><span class="st">"white"</span>,</span>
-<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>        linewidth<span class="op">=</span><span class="fl">0.4</span>,</span>
-<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a>        ax<span class="op">=</span>ax)</span>
-<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a>ax.set_axis_off()</span>
-<span id="cb41-21"><a href="#cb41-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-22"><a href="#cb41-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Left-aligned title with a subtitle, matching the eviction map</span></span>
-<span id="cb41-23"><a href="#cb41-23" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Average family shelter residents by community district"</span>,</span>
-<span id="cb41-24"><a href="#cb41-24" aria-hidden="true" tabindex="-1"></a>             loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">15</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>, pad<span class="op">=</span><span class="dv">28</span>)</span>
-<span id="cb41-25"><a href="#cb41-25" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">0</span>, <span class="fl">1.03</span>, <span class="st">"Monthly average, January 2023 to October 2026"</span>,</span>
-<span id="cb41-26"><a href="#cb41-26" aria-hidden="true" tabindex="-1"></a>        transform<span class="op">=</span>ax.transAxes, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#555555"</span>)</span>
-<span id="cb41-27"><a href="#cb41-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-28"><a href="#cb41-28" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb41-29"><a href="#cb41-29" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">"shelter_map.png"</span>, dpi<span class="op">=</span><span class="dv">300</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
-<span id="cb41-30"><a href="#cb41-30" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">8</span>), dpi<span class="op">=</span><span class="dv">150</span>)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>df.plot(column<span class="op">=</span><span class="st">"family_total"</span>,</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>        cmap<span class="op">=</span><span class="st">"YlGnBu"</span>,                  <span class="co"># light = less shelter, dark = more</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>        scheme<span class="op">=</span><span class="st">"quantiles"</span>,</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>        k<span class="op">=</span><span class="dv">5</span>,</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>        legend<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>        legend_kwds<span class="op">=</span>{</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">"loc"</span>: <span class="st">"upper left"</span>,</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>            <span class="st">"title"</span>: <span class="st">"Avg. family shelter residents"</span>,</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"fmt"</span>: <span class="st">"</span><span class="sc">{:,.0f}</span><span class="st">"</span>,</span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">"frameon"</span>: <span class="va">False</span>,</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>            <span class="st">"fontsize"</span>: <span class="dv">10</span>,</span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>            <span class="st">"title_fontsize"</span>: <span class="fl">10.5</span>,</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>        },</span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>        edgecolor<span class="op">=</span><span class="st">"white"</span>,</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>        linewidth<span class="op">=</span><span class="fl">0.4</span>,</span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>        ax<span class="op">=</span>ax)</span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a>ax.set_axis_off()</span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Left-aligned title with a subtitle, matching the eviction map</span></span>
+<span id="cb39-23"><a href="#cb39-23" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Average family shelter residents by community district"</span>,</span>
+<span id="cb39-24"><a href="#cb39-24" aria-hidden="true" tabindex="-1"></a>             loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">15</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>, pad<span class="op">=</span><span class="dv">28</span>)</span>
+<span id="cb39-25"><a href="#cb39-25" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="dv">0</span>, <span class="fl">1.03</span>, <span class="st">"Monthly average, January 2023 to October 2026"</span>,</span>
+<span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a>        transform<span class="op">=</span>ax.transAxes, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#555555"</span>)</span>
+<span id="cb39-27"><a href="#cb39-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-28"><a href="#cb39-28" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb39-29"><a href="#cb39-29" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">"shelter_map.png"</span>, dpi<span class="op">=</span><span class="dv">300</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
+<span id="cb39-30"><a href="#cb39-30" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="Final_Project_Part2_files/figure-html/cell-37-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="Final_Project_Part2_files/figure-html/cell-36-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
+<p>High shelter census in the Bronx, E Queens, Central Brooklyn, and Mid-Manhattan.</p>
 </section>
 <section id="what-districts-are-over-and-under-hosting" class="level2">
 <h2 class="anchored" data-anchor-id="what-districts-are-over-and-under-hosting">What districts are over and under hosting?</h2>
 <div id="d14e9a52" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Each district's share of the citywide total, as a percentage.</span></span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="co">#    (district value / sum of all 59 districts) * 100</span></span>
-<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"eviction_share"</span>] <span class="op">=</span> df[<span class="st">"evictions"</span>] <span class="op">/</span> df[<span class="st">"evictions"</span>].<span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"shelter_share"</span>] <span class="op">=</span> df[<span class="st">"family_total"</span>] <span class="op">/</span> df[<span class="st">"family_total"</span>].<span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. The gap: shelter share minus eviction share, in percentage points.</span></span>
-<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a><span class="co">#    Positive = hosts MORE of the city's shelter than its share of evictions.</span></span>
-<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a><span class="co">#    Negative = hosts LESS.</span></span>
-<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"gap"</span>] <span class="op">=</span> df[<span class="st">"shelter_share"</span>] <span class="op">-</span> df[<span class="st">"eviction_share"</span>]</span>
-<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Look at the districts with the biggest gaps in each direction.</span></span>
-<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [<span class="st">"BoroCD"</span>, <span class="st">"evictions"</span>, <span class="st">"family_total"</span>, <span class="st">"eviction_share"</span>, <span class="st">"shelter_share"</span>, <span class="st">"gap"</span>]</span>
-<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Most OVER-hosting (shelter share above eviction share):"</span>)</span>
-<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.sort_values(<span class="st">"gap"</span>, ascending<span class="op">=</span><span class="va">False</span>)[cols].head(<span class="dv">5</span>).<span class="bu">round</span>(<span class="dv">2</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Most UNDER-hosting (shelter share below eviction share):"</span>)</span>
-<span id="cb42-16"><a href="#cb42-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.sort_values(<span class="st">"gap"</span>)[cols].head(<span class="dv">5</span>).<span class="bu">round</span>(<span class="dv">2</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
-<span id="cb42-17"><a href="#cb42-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-18"><a href="#cb42-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Districts over / under:"</span>, (df[<span class="st">"gap"</span>] <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">sum</span>(), <span class="st">"/"</span>, (df[<span class="st">"gap"</span>] <span class="op">&lt;</span> <span class="dv">0</span>).<span class="bu">sum</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Each district's share of the citywide total, as a percentage.</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="co">#    (district value / sum of all 59 districts) * 100</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"eviction_share"</span>] <span class="op">=</span> df[<span class="st">"evictions"</span>] <span class="op">/</span> df[<span class="st">"evictions"</span>].<span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"shelter_share"</span>] <span class="op">=</span> df[<span class="st">"family_total"</span>] <span class="op">/</span> df[<span class="st">"family_total"</span>].<span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. The gap: shelter share minus eviction share, in percentage points.</span></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="co">#    Positive = hosts MORE of the city's shelter than its share of evictions.</span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a><span class="co">#    Negative = hosts LESS.</span></span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"gap"</span>] <span class="op">=</span> df[<span class="st">"shelter_share"</span>] <span class="op">-</span> df[<span class="st">"eviction_share"</span>]</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Look at the districts with the biggest gaps in each direction.</span></span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [<span class="st">"BoroCD"</span>, <span class="st">"evictions"</span>, <span class="st">"family_total"</span>, <span class="st">"eviction_share"</span>, <span class="st">"shelter_share"</span>, <span class="st">"gap"</span>]</span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Most OVER-hosting (shelter share above eviction share):"</span>)</span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.sort_values(<span class="st">"gap"</span>, ascending<span class="op">=</span><span class="va">False</span>)[cols].head(<span class="dv">5</span>).<span class="bu">round</span>(<span class="dv">2</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Most UNDER-hosting (shelter share below eviction share):"</span>)</span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.sort_values(<span class="st">"gap"</span>)[cols].head(<span class="dv">5</span>).<span class="bu">round</span>(<span class="dv">2</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-18"><a href="#cb40-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Districts over / under:"</span>, (df[<span class="st">"gap"</span>] <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">sum</span>(), <span class="st">"/"</span>, (df[<span class="st">"gap"</span>] <span class="op">&lt;</span> <span class="dv">0</span>).<span class="bu">sum</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>
@@ -1592,47 +1590,47 @@ Districts over / under: 21 / 38</code></pre>
 <div id="27d538c3" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep only the columns needed (avoids datetime/JSON serialization errors)</span></span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [<span class="st">"BoroCD"</span>, <span class="st">"evictions"</span>, <span class="st">"family_total"</span>, <span class="st">"eviction_share"</span>,</span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"shelter_share"</span>, <span class="st">"gap"</span>, <span class="st">"geometry"</span>]</span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>gdf <span class="op">=</span> df[cols].to_crs(epsg<span class="op">=</span><span class="dv">4326</span>)</span>
-<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>tooltip_cols <span class="op">=</span> [<span class="st">"BoroCD"</span>, <span class="st">"evictions"</span>, <span class="st">"family_total"</span>, <span class="st">"gap"</span>]</span>
-<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>tooltip_alias <span class="op">=</span> [<span class="st">"Community district"</span>, <span class="st">"Evictions (Jan 2023-Oct 2026)"</span>,</span>
-<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Avg. family shelter residents"</span>, <span class="st">"Shelter share minus eviction share (pts)"</span>]</span>
-<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Layer 1: family shelter</span></span>
-<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> gdf.explore(</span>
-<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>    column<span class="op">=</span><span class="st">"family_total"</span>,</span>
-<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">"viridis"</span>,</span>
-<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>    scheme<span class="op">=</span><span class="st">"quantiles"</span>,</span>
-<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a>    k<span class="op">=</span><span class="dv">5</span>,</span>
-<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">"Family shelter (monthly avg.)"</span>,</span>
-<span id="cb44-17"><a href="#cb44-17" aria-hidden="true" tabindex="-1"></a>    legend<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb44-18"><a href="#cb44-18" aria-hidden="true" tabindex="-1"></a>    legend_kwds<span class="op">=</span>{<span class="st">"caption"</span>: <span class="st">"Avg. family shelter residents"</span>},</span>
-<span id="cb44-19"><a href="#cb44-19" aria-hidden="true" tabindex="-1"></a>    tooltip<span class="op">=</span>tooltip_cols,</span>
-<span id="cb44-20"><a href="#cb44-20" aria-hidden="true" tabindex="-1"></a>    tooltip_kwds<span class="op">=</span>{<span class="st">"aliases"</span>: tooltip_alias},</span>
-<span id="cb44-21"><a href="#cb44-21" aria-hidden="true" tabindex="-1"></a>    style_kwds<span class="op">=</span>{<span class="st">"color"</span>: <span class="st">"white"</span>, <span class="st">"weight"</span>: <span class="fl">0.5</span>, <span class="st">"fillOpacity"</span>: <span class="fl">0.8</span>},</span>
-<span id="cb44-22"><a href="#cb44-22" aria-hidden="true" tabindex="-1"></a>    tiles<span class="op">=</span><span class="st">"OpenStreetMap"</span>,</span>
-<span id="cb44-23"><a href="#cb44-23" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb44-24"><a href="#cb44-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-25"><a href="#cb44-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Layer 2: evictions, added to the same map</span></span>
-<span id="cb44-26"><a href="#cb44-26" aria-hidden="true" tabindex="-1"></a>gdf.explore(</span>
-<span id="cb44-27"><a href="#cb44-27" aria-hidden="true" tabindex="-1"></a>    m<span class="op">=</span>m,</span>
-<span id="cb44-28"><a href="#cb44-28" aria-hidden="true" tabindex="-1"></a>    column<span class="op">=</span><span class="st">"evictions"</span>,</span>
-<span id="cb44-29"><a href="#cb44-29" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">"magma"</span>,</span>
-<span id="cb44-30"><a href="#cb44-30" aria-hidden="true" tabindex="-1"></a>    scheme<span class="op">=</span><span class="st">"quantiles"</span>,</span>
-<span id="cb44-31"><a href="#cb44-31" aria-hidden="true" tabindex="-1"></a>    k<span class="op">=</span><span class="dv">5</span>,</span>
-<span id="cb44-32"><a href="#cb44-32" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">"Executed evictions"</span>,</span>
-<span id="cb44-33"><a href="#cb44-33" aria-hidden="true" tabindex="-1"></a>    legend<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb44-34"><a href="#cb44-34" aria-hidden="true" tabindex="-1"></a>    legend_kwds<span class="op">=</span>{<span class="st">"caption"</span>: <span class="st">"Executed evictions"</span>},</span>
-<span id="cb44-35"><a href="#cb44-35" aria-hidden="true" tabindex="-1"></a>    tooltip<span class="op">=</span>tooltip_cols,</span>
-<span id="cb44-36"><a href="#cb44-36" aria-hidden="true" tabindex="-1"></a>    tooltip_kwds<span class="op">=</span>{<span class="st">"aliases"</span>: tooltip_alias},</span>
-<span id="cb44-37"><a href="#cb44-37" aria-hidden="true" tabindex="-1"></a>    style_kwds<span class="op">=</span>{<span class="st">"color"</span>: <span class="st">"white"</span>, <span class="st">"weight"</span>: <span class="fl">0.5</span>, <span class="st">"fillOpacity"</span>: <span class="fl">0.8</span>},</span>
-<span id="cb44-38"><a href="#cb44-38" aria-hidden="true" tabindex="-1"></a>    show<span class="op">=</span><span class="va">False</span>,   <span class="co"># starts hidden; toggle it on with the layer control</span></span>
-<span id="cb44-39"><a href="#cb44-39" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb44-40"><a href="#cb44-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-41"><a href="#cb44-41" aria-hidden="true" tabindex="-1"></a>folium.LayerControl(collapsed<span class="op">=</span><span class="va">False</span>).add_to(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep only the columns needed (avoids datetime/JSON serialization errors)</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [<span class="st">"BoroCD"</span>, <span class="st">"evictions"</span>, <span class="st">"family_total"</span>, <span class="st">"eviction_share"</span>,</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"shelter_share"</span>, <span class="st">"gap"</span>, <span class="st">"geometry"</span>]</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>gdf <span class="op">=</span> df[cols].to_crs(epsg<span class="op">=</span><span class="dv">4326</span>)</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>tooltip_cols <span class="op">=</span> [<span class="st">"BoroCD"</span>, <span class="st">"evictions"</span>, <span class="st">"family_total"</span>, <span class="st">"gap"</span>]</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>tooltip_alias <span class="op">=</span> [<span class="st">"Community district"</span>, <span class="st">"Evictions (Jan 2023-Oct 2026)"</span>,</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Avg. family shelter residents"</span>, <span class="st">"Shelter share minus eviction share (pts)"</span>]</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Layer 1: family shelter</span></span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> gdf.explore(</span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>    column<span class="op">=</span><span class="st">"family_total"</span>,</span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">"viridis"</span>,</span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>    scheme<span class="op">=</span><span class="st">"quantiles"</span>,</span>
+<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a>    k<span class="op">=</span><span class="dv">5</span>,</span>
+<span id="cb42-16"><a href="#cb42-16" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">"Family shelter (monthly avg.)"</span>,</span>
+<span id="cb42-17"><a href="#cb42-17" aria-hidden="true" tabindex="-1"></a>    legend<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb42-18"><a href="#cb42-18" aria-hidden="true" tabindex="-1"></a>    legend_kwds<span class="op">=</span>{<span class="st">"caption"</span>: <span class="st">"Avg. family shelter residents"</span>},</span>
+<span id="cb42-19"><a href="#cb42-19" aria-hidden="true" tabindex="-1"></a>    tooltip<span class="op">=</span>tooltip_cols,</span>
+<span id="cb42-20"><a href="#cb42-20" aria-hidden="true" tabindex="-1"></a>    tooltip_kwds<span class="op">=</span>{<span class="st">"aliases"</span>: tooltip_alias},</span>
+<span id="cb42-21"><a href="#cb42-21" aria-hidden="true" tabindex="-1"></a>    style_kwds<span class="op">=</span>{<span class="st">"color"</span>: <span class="st">"white"</span>, <span class="st">"weight"</span>: <span class="fl">0.5</span>, <span class="st">"fillOpacity"</span>: <span class="fl">0.8</span>},</span>
+<span id="cb42-22"><a href="#cb42-22" aria-hidden="true" tabindex="-1"></a>    tiles<span class="op">=</span><span class="st">"OpenStreetMap"</span>,</span>
+<span id="cb42-23"><a href="#cb42-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb42-24"><a href="#cb42-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-25"><a href="#cb42-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Layer 2: evictions, added to the same map</span></span>
+<span id="cb42-26"><a href="#cb42-26" aria-hidden="true" tabindex="-1"></a>gdf.explore(</span>
+<span id="cb42-27"><a href="#cb42-27" aria-hidden="true" tabindex="-1"></a>    m<span class="op">=</span>m,</span>
+<span id="cb42-28"><a href="#cb42-28" aria-hidden="true" tabindex="-1"></a>    column<span class="op">=</span><span class="st">"evictions"</span>,</span>
+<span id="cb42-29"><a href="#cb42-29" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">"magma"</span>,</span>
+<span id="cb42-30"><a href="#cb42-30" aria-hidden="true" tabindex="-1"></a>    scheme<span class="op">=</span><span class="st">"quantiles"</span>,</span>
+<span id="cb42-31"><a href="#cb42-31" aria-hidden="true" tabindex="-1"></a>    k<span class="op">=</span><span class="dv">5</span>,</span>
+<span id="cb42-32"><a href="#cb42-32" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">"Executed evictions"</span>,</span>
+<span id="cb42-33"><a href="#cb42-33" aria-hidden="true" tabindex="-1"></a>    legend<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb42-34"><a href="#cb42-34" aria-hidden="true" tabindex="-1"></a>    legend_kwds<span class="op">=</span>{<span class="st">"caption"</span>: <span class="st">"Executed evictions"</span>},</span>
+<span id="cb42-35"><a href="#cb42-35" aria-hidden="true" tabindex="-1"></a>    tooltip<span class="op">=</span>tooltip_cols,</span>
+<span id="cb42-36"><a href="#cb42-36" aria-hidden="true" tabindex="-1"></a>    tooltip_kwds<span class="op">=</span>{<span class="st">"aliases"</span>: tooltip_alias},</span>
+<span id="cb42-37"><a href="#cb42-37" aria-hidden="true" tabindex="-1"></a>    style_kwds<span class="op">=</span>{<span class="st">"color"</span>: <span class="st">"white"</span>, <span class="st">"weight"</span>: <span class="fl">0.5</span>, <span class="st">"fillOpacity"</span>: <span class="fl">0.8</span>},</span>
+<span id="cb42-38"><a href="#cb42-38" aria-hidden="true" tabindex="-1"></a>    show<span class="op">=</span><span class="va">False</span>,   <span class="co"># starts hidden; toggle it on with the layer control</span></span>
+<span id="cb42-39"><a href="#cb42-39" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb42-40"><a href="#cb42-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-41"><a href="#cb42-41" aria-hidden="true" tabindex="-1"></a>folium.LayerControl(collapsed<span class="op">=</span><span class="va">False</span>).add_to(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display" data-execution_count="39">
 <pre><code>&lt;folium.map.LayerControl at 0x174700ec0&gt;</code></pre>
@@ -1641,7 +1639,7 @@ Districts over / under: 21 / 38</code></pre>
 <div id="6aac3fbb" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>m</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>m</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display" data-execution_count="40">
 <div style="width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:60%;"><span style="color:#565656">Make this Notebook Trusted to load map: File -&gt; Trust Notebook</span><iframe srcdoc="<!DOCTYPE html>
@@ -2142,7 +2140,7 @@ Districts over / under: 21 / 38</code></pre>
 <div id="d713ae27" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>m.save(<span class="st">"my_eviction_shelter_map.html"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>m.save(<span class="st">"my_eviction_shelter_map.html"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>Just visually, compared to the Evictions map, the areas with high counts of evictions also show high shelter census counts. However, a few areas diverge. For example, Midtown and the west side of Manhattan look high on shelter (yellow and green) but low on evictions (black). This shows that there mgiht be some discrepancy in where shelters are placed.</p>
@@ -2153,50 +2151,50 @@ Districts over / under: 21 / 38</code></pre>
 <div id="70f84e0f" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Hotel residents = all family shelter minus standard shelter.</span></span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (Family cluster sites are zero in this window, so what's left is hotels.)</span></span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"hotel_only"</span>] <span class="op">=</span> df[<span class="st">"family_total"</span>] <span class="op">-</span> df[<span class="st">"shelter_only"</span>]</span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the largest values, and make sure the last bin below is at least this big.</span></span>
-<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df[[<span class="st">"shelter_only"</span>, <span class="st">"hotel_only"</span>]].<span class="bu">max</span>())</span>
-<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Fixed groups, so the SAME color means the SAME number in both maps.</span></span>
-<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>my_bins <span class="op">=</span> [<span class="dv">100</span>, <span class="dv">500</span>, <span class="dv">1000</span>, <span class="dv">2000</span>, <span class="dv">6000</span>]</span>
-<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="fl">7.5</span>), dpi<span class="op">=</span><span class="dv">150</span>)</span>
-<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a>panels <span class="op">=</span> [(<span class="st">"shelter_only"</span>, <span class="st">"Standard family shelter"</span>),</span>
-<span id="cb48-14"><a href="#cb48-14" aria-hidden="true" tabindex="-1"></a>          (<span class="st">"hotel_only"</span>, <span class="st">"Family shelter in commercial hotels"</span>)]</span>
-<span id="cb48-15"><a href="#cb48-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-16"><a href="#cb48-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (col, label) <span class="kw">in</span> <span class="bu">zip</span>(axes, panels):</span>
-<span id="cb48-17"><a href="#cb48-17" aria-hidden="true" tabindex="-1"></a>    df.plot(column<span class="op">=</span>col,</span>
-<span id="cb48-18"><a href="#cb48-18" aria-hidden="true" tabindex="-1"></a>            cmap<span class="op">=</span><span class="st">"YlGnBu"</span>,</span>
-<span id="cb48-19"><a href="#cb48-19" aria-hidden="true" tabindex="-1"></a>            scheme<span class="op">=</span><span class="st">"user_defined"</span>,</span>
-<span id="cb48-20"><a href="#cb48-20" aria-hidden="true" tabindex="-1"></a>            classification_kwds<span class="op">=</span>{<span class="st">"bins"</span>: my_bins},</span>
-<span id="cb48-21"><a href="#cb48-21" aria-hidden="true" tabindex="-1"></a>            legend<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb48-22"><a href="#cb48-22" aria-hidden="true" tabindex="-1"></a>            legend_kwds<span class="op">=</span>{</span>
-<span id="cb48-23"><a href="#cb48-23" aria-hidden="true" tabindex="-1"></a>                <span class="st">"loc"</span>: <span class="st">"upper left"</span>,</span>
-<span id="cb48-24"><a href="#cb48-24" aria-hidden="true" tabindex="-1"></a>                <span class="st">"title"</span>: <span class="st">"Avg. residents"</span>,</span>
-<span id="cb48-25"><a href="#cb48-25" aria-hidden="true" tabindex="-1"></a>                <span class="st">"fmt"</span>: <span class="st">"</span><span class="sc">{:,.0f}</span><span class="st">"</span>,</span>
-<span id="cb48-26"><a href="#cb48-26" aria-hidden="true" tabindex="-1"></a>                <span class="st">"frameon"</span>: <span class="va">False</span>,</span>
-<span id="cb48-27"><a href="#cb48-27" aria-hidden="true" tabindex="-1"></a>                <span class="st">"fontsize"</span>: <span class="dv">10</span>,</span>
-<span id="cb48-28"><a href="#cb48-28" aria-hidden="true" tabindex="-1"></a>                <span class="st">"title_fontsize"</span>: <span class="fl">10.5</span>,</span>
-<span id="cb48-29"><a href="#cb48-29" aria-hidden="true" tabindex="-1"></a>            },</span>
-<span id="cb48-30"><a href="#cb48-30" aria-hidden="true" tabindex="-1"></a>            edgecolor<span class="op">=</span><span class="st">"white"</span>,</span>
-<span id="cb48-31"><a href="#cb48-31" aria-hidden="true" tabindex="-1"></a>            linewidth<span class="op">=</span><span class="fl">0.4</span>,</span>
-<span id="cb48-32"><a href="#cb48-32" aria-hidden="true" tabindex="-1"></a>            ax<span class="op">=</span>ax)</span>
-<span id="cb48-33"><a href="#cb48-33" aria-hidden="true" tabindex="-1"></a>    ax.set_axis_off()</span>
-<span id="cb48-34"><a href="#cb48-34" aria-hidden="true" tabindex="-1"></a>    ax.set_title(label, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="fl">12.5</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
-<span id="cb48-35"><a href="#cb48-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-36"><a href="#cb48-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Overall title and subtitle, left-aligned like the other charts</span></span>
-<span id="cb48-37"><a href="#cb48-37" aria-hidden="true" tabindex="-1"></a>fig.text(<span class="fl">0.02</span>, <span class="fl">0.97</span>, <span class="st">"Average family shelter residents by community district"</span>,</span>
-<span id="cb48-38"><a href="#cb48-38" aria-hidden="true" tabindex="-1"></a>         fontsize<span class="op">=</span><span class="dv">15</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>, ha<span class="op">=</span><span class="st">"left"</span>, va<span class="op">=</span><span class="st">"top"</span>)</span>
-<span id="cb48-39"><a href="#cb48-39" aria-hidden="true" tabindex="-1"></a>fig.text(<span class="fl">0.02</span>, <span class="fl">0.925</span>, <span class="st">"Monthly average, January 2023 to October 2026. Same color scale on both maps."</span>,</span>
-<span id="cb48-40"><a href="#cb48-40" aria-hidden="true" tabindex="-1"></a>         fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#555555"</span>, ha<span class="op">=</span><span class="st">"left"</span>, va<span class="op">=</span><span class="st">"top"</span>)</span>
-<span id="cb48-41"><a href="#cb48-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-42"><a href="#cb48-42" aria-hidden="true" tabindex="-1"></a>plt.tight_layout(rect<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.9</span>])</span>
-<span id="cb48-43"><a href="#cb48-43" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">"shelter_types_maps.png"</span>, dpi<span class="op">=</span><span class="dv">300</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
-<span id="cb48-44"><a href="#cb48-44" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Hotel residents = all family shelter minus standard shelter.</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (Family cluster sites are zero in this window, so what's left is hotels.)</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"hotel_only"</span>] <span class="op">=</span> df[<span class="st">"family_total"</span>] <span class="op">-</span> df[<span class="st">"shelter_only"</span>]</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the largest values, and make sure the last bin below is at least this big.</span></span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df[[<span class="st">"shelter_only"</span>, <span class="st">"hotel_only"</span>]].<span class="bu">max</span>())</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Fixed groups, so the SAME color means the SAME number in both maps.</span></span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>my_bins <span class="op">=</span> [<span class="dv">100</span>, <span class="dv">500</span>, <span class="dv">1000</span>, <span class="dv">2000</span>, <span class="dv">6000</span>]</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="fl">7.5</span>), dpi<span class="op">=</span><span class="dv">150</span>)</span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>panels <span class="op">=</span> [(<span class="st">"shelter_only"</span>, <span class="st">"Standard family shelter"</span>),</span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>          (<span class="st">"hotel_only"</span>, <span class="st">"Family shelter in commercial hotels"</span>)]</span>
+<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-16"><a href="#cb46-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (col, label) <span class="kw">in</span> <span class="bu">zip</span>(axes, panels):</span>
+<span id="cb46-17"><a href="#cb46-17" aria-hidden="true" tabindex="-1"></a>    df.plot(column<span class="op">=</span>col,</span>
+<span id="cb46-18"><a href="#cb46-18" aria-hidden="true" tabindex="-1"></a>            cmap<span class="op">=</span><span class="st">"YlGnBu"</span>,</span>
+<span id="cb46-19"><a href="#cb46-19" aria-hidden="true" tabindex="-1"></a>            scheme<span class="op">=</span><span class="st">"user_defined"</span>,</span>
+<span id="cb46-20"><a href="#cb46-20" aria-hidden="true" tabindex="-1"></a>            classification_kwds<span class="op">=</span>{<span class="st">"bins"</span>: my_bins},</span>
+<span id="cb46-21"><a href="#cb46-21" aria-hidden="true" tabindex="-1"></a>            legend<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb46-22"><a href="#cb46-22" aria-hidden="true" tabindex="-1"></a>            legend_kwds<span class="op">=</span>{</span>
+<span id="cb46-23"><a href="#cb46-23" aria-hidden="true" tabindex="-1"></a>                <span class="st">"loc"</span>: <span class="st">"upper left"</span>,</span>
+<span id="cb46-24"><a href="#cb46-24" aria-hidden="true" tabindex="-1"></a>                <span class="st">"title"</span>: <span class="st">"Avg. residents"</span>,</span>
+<span id="cb46-25"><a href="#cb46-25" aria-hidden="true" tabindex="-1"></a>                <span class="st">"fmt"</span>: <span class="st">"</span><span class="sc">{:,.0f}</span><span class="st">"</span>,</span>
+<span id="cb46-26"><a href="#cb46-26" aria-hidden="true" tabindex="-1"></a>                <span class="st">"frameon"</span>: <span class="va">False</span>,</span>
+<span id="cb46-27"><a href="#cb46-27" aria-hidden="true" tabindex="-1"></a>                <span class="st">"fontsize"</span>: <span class="dv">10</span>,</span>
+<span id="cb46-28"><a href="#cb46-28" aria-hidden="true" tabindex="-1"></a>                <span class="st">"title_fontsize"</span>: <span class="fl">10.5</span>,</span>
+<span id="cb46-29"><a href="#cb46-29" aria-hidden="true" tabindex="-1"></a>            },</span>
+<span id="cb46-30"><a href="#cb46-30" aria-hidden="true" tabindex="-1"></a>            edgecolor<span class="op">=</span><span class="st">"white"</span>,</span>
+<span id="cb46-31"><a href="#cb46-31" aria-hidden="true" tabindex="-1"></a>            linewidth<span class="op">=</span><span class="fl">0.4</span>,</span>
+<span id="cb46-32"><a href="#cb46-32" aria-hidden="true" tabindex="-1"></a>            ax<span class="op">=</span>ax)</span>
+<span id="cb46-33"><a href="#cb46-33" aria-hidden="true" tabindex="-1"></a>    ax.set_axis_off()</span>
+<span id="cb46-34"><a href="#cb46-34" aria-hidden="true" tabindex="-1"></a>    ax.set_title(label, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="fl">12.5</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
+<span id="cb46-35"><a href="#cb46-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-36"><a href="#cb46-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Overall title and subtitle, left-aligned like the other charts</span></span>
+<span id="cb46-37"><a href="#cb46-37" aria-hidden="true" tabindex="-1"></a>fig.text(<span class="fl">0.02</span>, <span class="fl">0.97</span>, <span class="st">"Average family shelter residents by community district"</span>,</span>
+<span id="cb46-38"><a href="#cb46-38" aria-hidden="true" tabindex="-1"></a>         fontsize<span class="op">=</span><span class="dv">15</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>, ha<span class="op">=</span><span class="st">"left"</span>, va<span class="op">=</span><span class="st">"top"</span>)</span>
+<span id="cb46-39"><a href="#cb46-39" aria-hidden="true" tabindex="-1"></a>fig.text(<span class="fl">0.02</span>, <span class="fl">0.925</span>, <span class="st">"Monthly average, January 2023 to October 2026. Same color scale on both maps."</span>,</span>
+<span id="cb46-40"><a href="#cb46-40" aria-hidden="true" tabindex="-1"></a>         fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#555555"</span>, ha<span class="op">=</span><span class="st">"left"</span>, va<span class="op">=</span><span class="st">"top"</span>)</span>
+<span id="cb46-41"><a href="#cb46-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-42"><a href="#cb46-42" aria-hidden="true" tabindex="-1"></a>plt.tight_layout(rect<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.9</span>])</span>
+<span id="cb46-43"><a href="#cb46-43" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">"shelter_types_maps.png"</span>, dpi<span class="op">=</span><span class="dv">300</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
+<span id="cb46-44"><a href="#cb46-44" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>shelter_only    2320.000000
@@ -2206,7 +2204,7 @@ dtype: float64</code></pre>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="Final_Project_Part2_files/figure-html/cell-42-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="Final_Project_Part2_files/figure-html/cell-41-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -2220,60 +2218,60 @@ dtype: float64</code></pre>
 <div id="627ae642" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Spearman correlation formula</span></span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> spearman_report(x, y, label, n_boot<span class="op">=</span><span class="dv">5000</span>, seed<span class="op">=</span><span class="dv">42</span>):</span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Runs Spearman's test and also gives a 95% confidence interval."""</span></span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- The test itself ---------------------------------------------</span></span>
-<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># spearmanr ranks both columns (ties get the average rank) and returns:</span></span>
-<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">#   rho = the correlation, from -1 to +1</span></span>
-<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">#   p   = how likely a result this strong would be if there were</span></span>
-<span id="cb50-9"><a href="#cb50-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">#         truly no relationship (small p = unlikely to be chance)</span></span>
-<span id="cb50-10"><a href="#cb50-10" aria-hidden="true" tabindex="-1"></a>    rho, p <span class="op">=</span> stats.spearmanr(x, y)</span>
-<span id="cb50-11"><a href="#cb50-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb50-12"><a href="#cb50-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- Confidence interval via bootstrapping -----------------------</span></span>
-<span id="cb50-13"><a href="#cb50-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Idea: redraw 59 districts at random (with replacement) thousands of</span></span>
-<span id="cb50-14"><a href="#cb50-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># times, recompute rho each time, and see how much it bounces around.</span></span>
-<span id="cb50-15"><a href="#cb50-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The middle 95% of those values is the confidence interval.</span></span>
-<span id="cb50-16"><a href="#cb50-16" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(seed)           <span class="co"># seed makes results repeatable</span></span>
-<span id="cb50-17"><a href="#cb50-17" aria-hidden="true" tabindex="-1"></a>    xs, ys <span class="op">=</span> x.to_numpy(), y.to_numpy()</span>
-<span id="cb50-18"><a href="#cb50-18" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(xs)</span>
-<span id="cb50-19"><a href="#cb50-19" aria-hidden="true" tabindex="-1"></a>    boots <span class="op">=</span> []</span>
-<span id="cb50-20"><a href="#cb50-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n_boot):</span>
-<span id="cb50-21"><a href="#cb50-21" aria-hidden="true" tabindex="-1"></a>        idx <span class="op">=</span> rng.integers(<span class="dv">0</span>, n, n)             <span class="co"># random districts, with replacement</span></span>
-<span id="cb50-22"><a href="#cb50-22" aria-hidden="true" tabindex="-1"></a>        r, _ <span class="op">=</span> stats.spearmanr(xs[idx], ys[idx])</span>
-<span id="cb50-23"><a href="#cb50-23" aria-hidden="true" tabindex="-1"></a>        boots.append(r)</span>
-<span id="cb50-24"><a href="#cb50-24" aria-hidden="true" tabindex="-1"></a>    lo, hi <span class="op">=</span> np.nanpercentile(boots, [<span class="fl">2.5</span>, <span class="fl">97.5</span>])   <span class="co"># nan-safe in case a draw is degenerate</span></span>
-<span id="cb50-25"><a href="#cb50-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb50-26"><a href="#cb50-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb50-27"><a href="#cb50-27" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  Spearman rho = </span><span class="sc">{</span>rho<span class="sc">:.3f}</span><span class="ss">   p = </span><span class="sc">{</span>p<span class="sc">:.3g}</span><span class="ss">   n = </span><span class="sc">{</span>n<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb50-28"><a href="#cb50-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  95% CI for rho: [</span><span class="sc">{</span>lo<span class="sc">:.3f}</span><span class="ss">, </span><span class="sc">{</span>hi<span class="sc">:.3f}</span><span class="ss">]"</span>)</span>
-<span id="cb50-29"><a href="#cb50-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> rho, p, lo, hi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Spearman correlation formula</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> spearman_report(x, y, label, n_boot<span class="op">=</span><span class="dv">5000</span>, seed<span class="op">=</span><span class="dv">42</span>):</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Runs Spearman's test and also gives a 95% confidence interval."""</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- The test itself ---------------------------------------------</span></span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># spearmanr ranks both columns (ties get the average rank) and returns:</span></span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">#   rho = the correlation, from -1 to +1</span></span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">#   p   = how likely a result this strong would be if there were</span></span>
+<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">#         truly no relationship (small p = unlikely to be chance)</span></span>
+<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>    rho, p <span class="op">=</span> stats.spearmanr(x, y)</span>
+<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- Confidence interval via bootstrapping -----------------------</span></span>
+<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Idea: redraw 59 districts at random (with replacement) thousands of</span></span>
+<span id="cb48-14"><a href="#cb48-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># times, recompute rho each time, and see how much it bounces around.</span></span>
+<span id="cb48-15"><a href="#cb48-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The middle 95% of those values is the confidence interval.</span></span>
+<span id="cb48-16"><a href="#cb48-16" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(seed)           <span class="co"># seed makes results repeatable</span></span>
+<span id="cb48-17"><a href="#cb48-17" aria-hidden="true" tabindex="-1"></a>    xs, ys <span class="op">=</span> x.to_numpy(), y.to_numpy()</span>
+<span id="cb48-18"><a href="#cb48-18" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(xs)</span>
+<span id="cb48-19"><a href="#cb48-19" aria-hidden="true" tabindex="-1"></a>    boots <span class="op">=</span> []</span>
+<span id="cb48-20"><a href="#cb48-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n_boot):</span>
+<span id="cb48-21"><a href="#cb48-21" aria-hidden="true" tabindex="-1"></a>        idx <span class="op">=</span> rng.integers(<span class="dv">0</span>, n, n)             <span class="co"># random districts, with replacement</span></span>
+<span id="cb48-22"><a href="#cb48-22" aria-hidden="true" tabindex="-1"></a>        r, _ <span class="op">=</span> stats.spearmanr(xs[idx], ys[idx])</span>
+<span id="cb48-23"><a href="#cb48-23" aria-hidden="true" tabindex="-1"></a>        boots.append(r)</span>
+<span id="cb48-24"><a href="#cb48-24" aria-hidden="true" tabindex="-1"></a>    lo, hi <span class="op">=</span> np.nanpercentile(boots, [<span class="fl">2.5</span>, <span class="fl">97.5</span>])   <span class="co"># nan-safe in case a draw is degenerate</span></span>
+<span id="cb48-25"><a href="#cb48-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-26"><a href="#cb48-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb48-27"><a href="#cb48-27" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  Spearman rho = </span><span class="sc">{</span>rho<span class="sc">:.3f}</span><span class="ss">   p = </span><span class="sc">{</span>p<span class="sc">:.3g}</span><span class="ss">   n = </span><span class="sc">{</span>n<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb48-28"><a href="#cb48-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  95% CI for rho: [</span><span class="sc">{</span>lo<span class="sc">:.3f}</span><span class="ss">, </span><span class="sc">{</span>hi<span class="sc">:.3f}</span><span class="ss">]"</span>)</span>
+<span id="cb48-29"><a href="#cb48-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> rho, p, lo, hi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div id="bfde3c65" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="co"># core test: evictions vs. total family shelter residents</span></span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>spearman_report(df[<span class="st">"evictions"</span>], df[<span class="st">"family_total"</span>],</span>
-<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>                <span class="st">"MAIN: evictions vs. family shelter (all family facility types)"</span>)</span>
-<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a><span class="co"># checking on hotels and normal shelters: same test without commercial hotels</span></span>
-<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>spearman_report(df[<span class="st">"evictions"</span>], df[<span class="st">"shelter_only"</span>],</span>
-<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>                <span class="st">"CHECK: evictions vs. standard family shelter only (no hotels)"</span>)</span>
-<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a><span class="co"># same test for commercial hotels only</span></span>
-<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>spearman_report(df[<span class="st">"evictions"</span>], df[<span class="st">"hotel_only"</span>],</span>
-<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a>                <span class="st">"CHECK: commercial hotels only"</span>)</span>
-<span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb51-13"><a href="#cb51-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb51-14"><a href="#cb51-14" aria-hidden="true" tabindex="-1"></a><span class="co"># PLOT because Spearman works on ranks</span></span>
-<span id="cb51-15"><a href="#cb51-15" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">6</span>))</span>
-<span id="cb51-16"><a href="#cb51-16" aria-hidden="true" tabindex="-1"></a>plt.scatter(df[<span class="st">"evictions"</span>].rank(), df[<span class="st">"family_total"</span>].rank())</span>
-<span id="cb51-17"><a href="#cb51-17" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Rank of evictions (1 = fewest)"</span>)</span>
-<span id="cb51-18"><a href="#cb51-18" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Rank of family shelter residents (1 = fewest)"</span>)</span>
-<span id="cb51-19"><a href="#cb51-19" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Evictions vs. family shelter, by rank (59 districts)"</span>)</span>
-<span id="cb51-20"><a href="#cb51-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="co"># core test: evictions vs. total family shelter residents</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>spearman_report(df[<span class="st">"evictions"</span>], df[<span class="st">"family_total"</span>],</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>                <span class="st">"MAIN: evictions vs. family shelter (all family facility types)"</span>)</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a><span class="co"># checking on hotels and normal shelters: same test without commercial hotels</span></span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>spearman_report(df[<span class="st">"evictions"</span>], df[<span class="st">"shelter_only"</span>],</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>                <span class="st">"CHECK: evictions vs. standard family shelter only (no hotels)"</span>)</span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a><span class="co"># same test for commercial hotels only</span></span>
+<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a>spearman_report(df[<span class="st">"evictions"</span>], df[<span class="st">"hotel_only"</span>],</span>
+<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a>                <span class="st">"CHECK: commercial hotels only"</span>)</span>
+<span id="cb49-12"><a href="#cb49-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-13"><a href="#cb49-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-14"><a href="#cb49-14" aria-hidden="true" tabindex="-1"></a><span class="co"># PLOT because Spearman works on ranks</span></span>
+<span id="cb49-15"><a href="#cb49-15" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">6</span>))</span>
+<span id="cb49-16"><a href="#cb49-16" aria-hidden="true" tabindex="-1"></a>plt.scatter(df[<span class="st">"evictions"</span>].rank(), df[<span class="st">"family_total"</span>].rank())</span>
+<span id="cb49-17"><a href="#cb49-17" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Rank of evictions (1 = fewest)"</span>)</span>
+<span id="cb49-18"><a href="#cb49-18" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Rank of family shelter residents (1 = fewest)"</span>)</span>
+<span id="cb49-19"><a href="#cb49-19" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Evictions vs. family shelter, by rank (59 districts)"</span>)</span>
+<span id="cb49-20"><a href="#cb49-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>MAIN: evictions vs. family shelter (all family facility types)
@@ -2289,7 +2287,7 @@ CHECK: commercial hotels only
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="Final_Project_Part2_files/figure-html/cell-44-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="Final_Project_Part2_files/figure-html/cell-43-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -2297,7 +2295,8 @@ CHECK: commercial hotels only
 <section id="interpretation-of-correlation" class="level3">
 <h3 class="anchored" data-anchor-id="interpretation-of-correlation">Interpretation of Correlation</h3>
 <p>Main test: ρ = 0.43, p &lt; 0.001, 95% CI [0.17, 0.65].</p>
-<p>These results reject the null hypothesis and show that districts with more evictions tend to host more family shelter, and the relationship is moderate. It’s very unlikely to be chance, since p is under 0.001 and the interval stays well above zero. But 0.43 is not perfect, so many districts are not proportional. The interval is wide (0.17 to 0.65), perhaps because there are only 59 districts, the relationship could be slightly weaker.</p>
+<p>The null here is that there is no association between two variables - or in this case, no association between a district’s evictions and its family shelter. In that sense, these results, with such a low p value, we reject the null of no association.</p>
+<p>The positive correlation coefficient shows that districts with more evictions tend to host more family shelter, and the relationship is moderate. It’s very unlikely to be chance, since p is under 0.001 and the interval stays well above zero. But 0.43 is not perfect, so many districts are not proportional. The interval is wide (0.17 to 0.65), perhaps because there are only 59 districts, the relationship could be slightly weaker.</p>
 <p>The association is even stronger when commercial hotels were excluded (ρ = 0.56, 95% CI [0.32, 0.75], p &lt; 0.001), though the confidence intervals overlap. This makes sense because NYC experienced a surge in migrants in 2023, and as the only city with a “right to shelter” rule, hotels had to absorb the demand.</p>
 <p>Because rank correlation measures only whether districts’ orderings agree, I will now test whether shelter scales proportionally with evictions.</p>
 </section>
@@ -2309,61 +2308,61 @@ CHECK: commercial hotels only
 <div id="5359de2f" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.formula.api <span class="im">as</span> smf</span>
-<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a><span class="co">#using log transformation so we can interpret percent change in shetler residents, not fixed number of ppl</span></span>
-<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (df[<span class="st">"evictions"</span>] <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>()</span>
-<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"log_evict"</span>] <span class="op">=</span> np.log(df[<span class="st">"evictions"</span>])</span>
-<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Thanks Claude</span></span>
-<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_nb(ycol, label):</span>
-<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> df.copy()</span>
-<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Count models need WHOLE numbers. Our shelter values are monthly</span></span>
-<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># averages (like 3148.7), so round them.</span></span>
-<span id="cb53-12"><a href="#cb53-12" aria-hidden="true" tabindex="-1"></a>    d[<span class="st">"y"</span>] <span class="op">=</span> d[ycol].<span class="bu">round</span>().astype(<span class="bu">int</span>)</span>
-<span id="cb53-13"><a href="#cb53-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-14"><a href="#cb53-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Fit the negative binomial regression: y depends on log_evict.</span></span>
-<span id="cb53-15"><a href="#cb53-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># disp=0 hides the iteration log; maxiter gives it room to converge.</span></span>
-<span id="cb53-16"><a href="#cb53-16" aria-hidden="true" tabindex="-1"></a>    res <span class="op">=</span> smf.negativebinomial(<span class="st">"y ~ log_evict"</span>, data<span class="op">=</span>d).fit(disp<span class="op">=</span><span class="dv">0</span>, maxiter<span class="op">=</span><span class="dv">500</span>)</span>
-<span id="cb53-17"><a href="#cb53-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> res.mle_retvals[<span class="st">"converged"</span>], <span class="st">"Model did not converge"</span></span>
-<span id="cb53-18"><a href="#cb53-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-19"><a href="#cb53-19" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> res.params[<span class="st">"log_evict"</span>]                  <span class="co"># the key number</span></span>
-<span id="cb53-20"><a href="#cb53-20" aria-hidden="true" tabindex="-1"></a>    lo, hi <span class="op">=</span> res.conf_int().loc[<span class="st">"log_evict"</span>]     <span class="co"># 95% confidence interval for b</span></span>
-<span id="cb53-21"><a href="#cb53-21" aria-hidden="true" tabindex="-1"></a>    p_zero <span class="op">=</span> res.pvalues[<span class="st">"log_evict"</span>]            <span class="co"># test: is b different from 0?</span></span>
-<span id="cb53-22"><a href="#cb53-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-23"><a href="#cb53-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Test the hypothesis that matters here: is b equal to 1?</span></span>
-<span id="cb53-24"><a href="#cb53-24" aria-hidden="true" tabindex="-1"></a>    tt <span class="op">=</span> res.t_test(<span class="st">"log_evict = 1"</span>)</span>
-<span id="cb53-25"><a href="#cb53-25" aria-hidden="true" tabindex="-1"></a>    p_one <span class="op">=</span> np.asarray(tt.pvalue).item()</span>
-<span id="cb53-26"><a href="#cb53-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-27"><a href="#cb53-27" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(label)</span>
-<span id="cb53-28"><a href="#cb53-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  b = </span><span class="sc">{</span>b<span class="sc">:.3f}</span><span class="ss">   95% CI [</span><span class="sc">{</span>lo<span class="sc">:.3f}</span><span class="ss">, </span><span class="sc">{</span>hi<span class="sc">:.3f}</span><span class="ss">]"</span>)</span>
-<span id="cb53-29"><a href="#cb53-29" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  p for b = 0 (no relationship):   </span><span class="sc">{</span>p_zero<span class="sc">:.3g}</span><span class="ss">"</span>)</span>
-<span id="cb53-30"><a href="#cb53-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  p for b = 1 (proportional):      </span><span class="sc">{</span>p_one<span class="sc">:.3g}</span><span class="ss">"</span>)</span>
-<span id="cb53-31"><a href="#cb53-31" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  alpha (extra spread) = </span><span class="sc">{</span>res<span class="sc">.</span>params[<span class="st">'alpha'</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb53-32"><a href="#cb53-32" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  Doubling evictions multiplies expected shelter by </span><span class="sc">{</span><span class="dv">2</span><span class="op">**</span>b<span class="sc">:.2f}</span><span class="ss">x"</span>)</span>
-<span id="cb53-33"><a href="#cb53-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> res, d</span>
-<span id="cb53-34"><a href="#cb53-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-35"><a href="#cb53-35" aria-hidden="true" tabindex="-1"></a><span class="co">#  model: all family facility types</span></span>
-<span id="cb53-36"><a href="#cb53-36" aria-hidden="true" tabindex="-1"></a>res_main, d_main <span class="op">=</span> run_nb(<span class="st">"family_total"</span>, <span class="st">"MAIN: family shelter (all types)"</span>)</span>
-<span id="cb53-37"><a href="#cb53-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-38"><a href="#cb53-38" aria-hidden="true" tabindex="-1"></a><span class="co"># check standard family shelter only (no hotels)</span></span>
-<span id="cb53-39"><a href="#cb53-39" aria-hidden="true" tabindex="-1"></a>res_chk, d_chk <span class="op">=</span> run_nb(<span class="st">"shelter_only"</span>, <span class="st">"CHECK: standard family shelter only"</span>)</span>
-<span id="cb53-40"><a href="#cb53-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-41"><a href="#cb53-41" aria-hidden="true" tabindex="-1"></a><span class="co"># plot regression</span></span>
-<span id="cb53-42"><a href="#cb53-42" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">6</span>))</span>
-<span id="cb53-43"><a href="#cb53-43" aria-hidden="true" tabindex="-1"></a>ax.scatter(d_main[<span class="st">"evictions"</span>], d_main[<span class="st">"y"</span>] <span class="op">+</span> <span class="dv">1</span>)      <span class="co"># +1 lets zeros show on a log axis</span></span>
-<span id="cb53-44"><a href="#cb53-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-45"><a href="#cb53-45" aria-hidden="true" tabindex="-1"></a>xs <span class="op">=</span> np.linspace(d_main[<span class="st">"evictions"</span>].<span class="bu">min</span>(), d_main[<span class="st">"evictions"</span>].<span class="bu">max</span>(), <span class="dv">200</span>)</span>
-<span id="cb53-46"><a href="#cb53-46" aria-hidden="true" tabindex="-1"></a>fitted <span class="op">=</span> np.exp(res_main.params[<span class="st">"Intercept"</span>] <span class="op">+</span> res_main.params[<span class="st">"log_evict"</span>] <span class="op">*</span> np.log(xs))</span>
-<span id="cb53-47"><a href="#cb53-47" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> d_main[<span class="st">"y"</span>].<span class="bu">sum</span>() <span class="op">/</span> d_main[<span class="st">"evictions"</span>].<span class="bu">sum</span>()    <span class="co"># citywide shelter-per-eviction ratio</span></span>
-<span id="cb53-48"><a href="#cb53-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-49"><a href="#cb53-49" aria-hidden="true" tabindex="-1"></a>ax.plot(xs, fitted <span class="op">+</span> <span class="dv">1</span>, label<span class="op">=</span><span class="st">"Model fit"</span>)</span>
-<span id="cb53-50"><a href="#cb53-50" aria-hidden="true" tabindex="-1"></a>ax.plot(xs, k <span class="op">*</span> xs <span class="op">+</span> <span class="dv">1</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Perfectly proportional (b = 1)"</span>)</span>
-<span id="cb53-51"><a href="#cb53-51" aria-hidden="true" tabindex="-1"></a>ax.set_xscale(<span class="st">"log"</span>)<span class="op">;</span> ax.set_yscale(<span class="st">"log"</span>)</span>
-<span id="cb53-52"><a href="#cb53-52" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Evictions in district (log scale)"</span>)</span>
-<span id="cb53-53"><a href="#cb53-53" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Avg. family shelter residents + 1 (log scale)"</span>)</span>
-<span id="cb53-54"><a href="#cb53-54" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
-<span id="cb53-55"><a href="#cb53-55" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.formula.api <span class="im">as</span> smf</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="co">#using log transformation so we can interpret percent change in shetler residents, not fixed number of ppl</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (df[<span class="st">"evictions"</span>] <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>()</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"log_evict"</span>] <span class="op">=</span> np.log(df[<span class="st">"evictions"</span>])</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Thanks Claude</span></span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_nb(ycol, label):</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> df.copy()</span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Count models need WHOLE numbers. Our shelter values are monthly</span></span>
+<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># averages (like 3148.7), so round them.</span></span>
+<span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a>    d[<span class="st">"y"</span>] <span class="op">=</span> d[ycol].<span class="bu">round</span>().astype(<span class="bu">int</span>)</span>
+<span id="cb51-13"><a href="#cb51-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-14"><a href="#cb51-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Fit the negative binomial regression: y depends on log_evict.</span></span>
+<span id="cb51-15"><a href="#cb51-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># disp=0 hides the iteration log; maxiter gives it room to converge.</span></span>
+<span id="cb51-16"><a href="#cb51-16" aria-hidden="true" tabindex="-1"></a>    res <span class="op">=</span> smf.negativebinomial(<span class="st">"y ~ log_evict"</span>, data<span class="op">=</span>d).fit(disp<span class="op">=</span><span class="dv">0</span>, maxiter<span class="op">=</span><span class="dv">500</span>)</span>
+<span id="cb51-17"><a href="#cb51-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> res.mle_retvals[<span class="st">"converged"</span>], <span class="st">"Model did not converge"</span></span>
+<span id="cb51-18"><a href="#cb51-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-19"><a href="#cb51-19" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> res.params[<span class="st">"log_evict"</span>]                  <span class="co"># the key number</span></span>
+<span id="cb51-20"><a href="#cb51-20" aria-hidden="true" tabindex="-1"></a>    lo, hi <span class="op">=</span> res.conf_int().loc[<span class="st">"log_evict"</span>]     <span class="co"># 95% confidence interval for b</span></span>
+<span id="cb51-21"><a href="#cb51-21" aria-hidden="true" tabindex="-1"></a>    p_zero <span class="op">=</span> res.pvalues[<span class="st">"log_evict"</span>]            <span class="co"># test: is b different from 0?</span></span>
+<span id="cb51-22"><a href="#cb51-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-23"><a href="#cb51-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Test the hypothesis that matters here: is b equal to 1?</span></span>
+<span id="cb51-24"><a href="#cb51-24" aria-hidden="true" tabindex="-1"></a>    tt <span class="op">=</span> res.t_test(<span class="st">"log_evict = 1"</span>)</span>
+<span id="cb51-25"><a href="#cb51-25" aria-hidden="true" tabindex="-1"></a>    p_one <span class="op">=</span> np.asarray(tt.pvalue).item()</span>
+<span id="cb51-26"><a href="#cb51-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-27"><a href="#cb51-27" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(label)</span>
+<span id="cb51-28"><a href="#cb51-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  b = </span><span class="sc">{</span>b<span class="sc">:.3f}</span><span class="ss">   95% CI [</span><span class="sc">{</span>lo<span class="sc">:.3f}</span><span class="ss">, </span><span class="sc">{</span>hi<span class="sc">:.3f}</span><span class="ss">]"</span>)</span>
+<span id="cb51-29"><a href="#cb51-29" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  p for b = 0 (no relationship):   </span><span class="sc">{</span>p_zero<span class="sc">:.3g}</span><span class="ss">"</span>)</span>
+<span id="cb51-30"><a href="#cb51-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  p for b = 1 (proportional):      </span><span class="sc">{</span>p_one<span class="sc">:.3g}</span><span class="ss">"</span>)</span>
+<span id="cb51-31"><a href="#cb51-31" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  alpha (extra spread) = </span><span class="sc">{</span>res<span class="sc">.</span>params[<span class="st">'alpha'</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb51-32"><a href="#cb51-32" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  Doubling evictions multiplies expected shelter by </span><span class="sc">{</span><span class="dv">2</span><span class="op">**</span>b<span class="sc">:.2f}</span><span class="ss">x"</span>)</span>
+<span id="cb51-33"><a href="#cb51-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> res, d</span>
+<span id="cb51-34"><a href="#cb51-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-35"><a href="#cb51-35" aria-hidden="true" tabindex="-1"></a><span class="co">#  model: all family facility types</span></span>
+<span id="cb51-36"><a href="#cb51-36" aria-hidden="true" tabindex="-1"></a>res_main, d_main <span class="op">=</span> run_nb(<span class="st">"family_total"</span>, <span class="st">"MAIN: family shelter (all types)"</span>)</span>
+<span id="cb51-37"><a href="#cb51-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-38"><a href="#cb51-38" aria-hidden="true" tabindex="-1"></a><span class="co"># check standard family shelter only (no hotels)</span></span>
+<span id="cb51-39"><a href="#cb51-39" aria-hidden="true" tabindex="-1"></a>res_chk, d_chk <span class="op">=</span> run_nb(<span class="st">"shelter_only"</span>, <span class="st">"CHECK: standard family shelter only"</span>)</span>
+<span id="cb51-40"><a href="#cb51-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-41"><a href="#cb51-41" aria-hidden="true" tabindex="-1"></a><span class="co"># plot regression</span></span>
+<span id="cb51-42"><a href="#cb51-42" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">6</span>))</span>
+<span id="cb51-43"><a href="#cb51-43" aria-hidden="true" tabindex="-1"></a>ax.scatter(d_main[<span class="st">"evictions"</span>], d_main[<span class="st">"y"</span>] <span class="op">+</span> <span class="dv">1</span>)      <span class="co"># +1 lets zeros show on a log axis</span></span>
+<span id="cb51-44"><a href="#cb51-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-45"><a href="#cb51-45" aria-hidden="true" tabindex="-1"></a>xs <span class="op">=</span> np.linspace(d_main[<span class="st">"evictions"</span>].<span class="bu">min</span>(), d_main[<span class="st">"evictions"</span>].<span class="bu">max</span>(), <span class="dv">200</span>)</span>
+<span id="cb51-46"><a href="#cb51-46" aria-hidden="true" tabindex="-1"></a>fitted <span class="op">=</span> np.exp(res_main.params[<span class="st">"Intercept"</span>] <span class="op">+</span> res_main.params[<span class="st">"log_evict"</span>] <span class="op">*</span> np.log(xs))</span>
+<span id="cb51-47"><a href="#cb51-47" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> d_main[<span class="st">"y"</span>].<span class="bu">sum</span>() <span class="op">/</span> d_main[<span class="st">"evictions"</span>].<span class="bu">sum</span>()    <span class="co"># citywide shelter-per-eviction ratio</span></span>
+<span id="cb51-48"><a href="#cb51-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-49"><a href="#cb51-49" aria-hidden="true" tabindex="-1"></a>ax.plot(xs, fitted <span class="op">+</span> <span class="dv">1</span>, label<span class="op">=</span><span class="st">"Model fit"</span>)</span>
+<span id="cb51-50"><a href="#cb51-50" aria-hidden="true" tabindex="-1"></a>ax.plot(xs, k <span class="op">*</span> xs <span class="op">+</span> <span class="dv">1</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Perfectly proportional (b = 1)"</span>)</span>
+<span id="cb51-51"><a href="#cb51-51" aria-hidden="true" tabindex="-1"></a>ax.set_xscale(<span class="st">"log"</span>)<span class="op">;</span> ax.set_yscale(<span class="st">"log"</span>)</span>
+<span id="cb51-52"><a href="#cb51-52" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Evictions in district (log scale)"</span>)</span>
+<span id="cb51-53"><a href="#cb51-53" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Avg. family shelter residents + 1 (log scale)"</span>)</span>
+<span id="cb51-54"><a href="#cb51-54" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb51-55"><a href="#cb51-55" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>MAIN: family shelter (all types)
@@ -2382,52 +2381,54 @@ CHECK: standard family shelter only
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="Final_Project_Part2_files/figure-html/cell-45-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="Final_Project_Part2_files/figure-html/cell-44-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
 <section id="interpretation" class="level3">
 <h3 class="anchored" data-anchor-id="interpretation">Interpretation</h3>
-<p>In the main model, districts with more evictions tend to host more family shelter, but not one-for-one. Doubling a district’s evictions is linked to about 1.46 times as many shelter residents (because 2^b = 1.46), not twice as many (b = 0.548, 95% CI [0.095, 1.000]). I ran two tests on b. * The first asks whether there is any relationship at all (b = 0, meaning shelter doesn’t change when evictions do). The answer is yes (p = 0.0177). * The second asks if the one I care about more - whether shelter is exactly proportional to evictions (b = 1, meaning doubling evictions doubles shelter). The p-value is borderline (p = 0.0502), so the evidence that shelter grows more slowly than evictions is not conclusive, but it is suggestive.</p>
+<p>The regression shows that districts with more evictions tend to host more family shelter, but not one-for-one. Doubling a district’s evictions is linked to about 1.46 times as many shelter residents (because 2^b = 1.46), not twice as many (b = 0.548, 95% CI [0.095, 1.000]). I ran two tests on b.</p>
+<p>The first test asks whether there is any relationship at all (b = 0, meaning shelter doesn’t change when evictions do). The answer is yes (p = 0.0177).</p>
+<p>The second test asks whether shelter is exactly proportional to evictions (b = 1, meaning doubling evictions doubles shelter). The p-value is borderline (p = 0.0502), so we can’t say that shelter is NOT proportional.</p>
 <p>When I look at standard family shelter only, the link is stronger and closer to proportional: doubling evictions is linked to 1.86 times as much shelter (b = 0.894). There is clearly a relationship (p = 0.00146) and no evidence against proportionality (p = 0.707). This hints that commercial hotel placements weaken the match between shelter and evictions, though this model doesn’t test that directly.</p>
 </section>
-<section id="further-understanding-the-interaction-of-hotels-using-ancova" class="level2">
-<h2 class="anchored" data-anchor-id="further-understanding-the-interaction-of-hotels-using-ancova">Further understanding the interaction of hotels using ANCOVA</h2>
-<p>ANCOVA makes sense here because I have a continuous variable (log evictions) and a categorical factor (type of shelter: standard vs hotel), and I want to know if the shelter type impacts the relationship. Do hotels follow evictions the way standard shelter does?</p>
+<section id="further-understanding-the-interaction-of-hotels" class="level2">
+<h2 class="anchored" data-anchor-id="further-understanding-the-interaction-of-hotels">Further understanding the interaction of hotels</h2>
+<p>I have a continuous variable (log evictions) and a categorical factor (type of shelter: standard vs hotel), and I want to know if the shelter type impacts the relationship. Do hotels follow evictions the way standard shelter does?</p>
 <div id="c91e7e80" class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.formula.api <span class="im">as</span> smf</span>
-<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Center log evictions so that "0" means an average district.</span></span>
-<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> df[[<span class="st">"BoroCD"</span>, <span class="st">"evictions"</span>, <span class="st">"shelter_only"</span>, <span class="st">"hotel_only"</span>]].copy()</span>
-<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>d[<span class="st">"log_evict_c"</span>] <span class="op">=</span> np.log(d[<span class="st">"evictions"</span>]) <span class="op">-</span> np.log(d[<span class="st">"evictions"</span>]).mean()</span>
-<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Stack the two shelter types: each district gets one row per type.</span></span>
-<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a>long_df <span class="op">=</span> pd.melt(d,</span>
-<span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a>                  id_vars<span class="op">=</span>[<span class="st">"BoroCD"</span>, <span class="st">"log_evict_c"</span>],</span>
-<span id="cb55-10"><a href="#cb55-10" aria-hidden="true" tabindex="-1"></a>                  value_vars<span class="op">=</span>[<span class="st">"shelter_only"</span>, <span class="st">"hotel_only"</span>],</span>
-<span id="cb55-11"><a href="#cb55-11" aria-hidden="true" tabindex="-1"></a>                  var_name<span class="op">=</span><span class="st">"shelter_type"</span>,</span>
-<span id="cb55-12"><a href="#cb55-12" aria-hidden="true" tabindex="-1"></a>                  value_name<span class="op">=</span><span class="st">"residents"</span>)</span>
-<span id="cb55-13"><a href="#cb55-13" aria-hidden="true" tabindex="-1"></a>long_df[<span class="st">"residents"</span>] <span class="op">=</span> long_df[<span class="st">"residents"</span>].<span class="bu">round</span>().astype(<span class="bu">int</span>)       <span class="co"># counts must be whole numbers</span></span>
-<span id="cb55-14"><a href="#cb55-14" aria-hidden="true" tabindex="-1"></a>long_df[<span class="st">"is_hotel"</span>] <span class="op">=</span> (long_df[<span class="st">"shelter_type"</span>] <span class="op">==</span> <span class="st">"hotel_only"</span>).astype(<span class="bu">int</span>)   <span class="co"># 0 = standard, 1 = hotel</span></span>
-<span id="cb55-15"><a href="#cb55-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb55-16"><a href="#cb55-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Fit the model. "*" means: include each variable AND their interaction.</span></span>
-<span id="cb55-17"><a href="#cb55-17" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> smf.glm(<span class="st">"residents ~ log_evict_c * is_hotel"</span>,</span>
-<span id="cb55-18"><a href="#cb55-18" aria-hidden="true" tabindex="-1"></a>                data<span class="op">=</span>long_df,</span>
-<span id="cb55-19"><a href="#cb55-19" aria-hidden="true" tabindex="-1"></a>                family<span class="op">=</span>sm.families.Poisson()).fit(</span>
-<span id="cb55-20"><a href="#cb55-20" aria-hidden="true" tabindex="-1"></a>                    cov_type<span class="op">=</span><span class="st">"cluster"</span>,                      <span class="co"># treat each district's 2 rows as linked</span></span>
-<span id="cb55-21"><a href="#cb55-21" aria-hidden="true" tabindex="-1"></a>                    cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: long_df[<span class="st">"BoroCD"</span>]})</span>
-<span id="cb55-22"><a href="#cb55-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb55-23"><a href="#cb55-23" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> pd.DataFrame({<span class="st">"estimate"</span>: model.params,</span>
-<span id="cb55-24"><a href="#cb55-24" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"ci_low"</span>: model.conf_int()[<span class="dv">0</span>],</span>
-<span id="cb55-25"><a href="#cb55-25" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"ci_high"</span>: model.conf_int()[<span class="dv">1</span>],</span>
-<span id="cb55-26"><a href="#cb55-26" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"p_value"</span>: model.pvalues}).<span class="bu">round</span>(<span class="dv">3</span>)</span>
-<span id="cb55-27"><a href="#cb55-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(results)</span>
-<span id="cb55-28"><a href="#cb55-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb55-29"><a href="#cb55-29" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. The slope for hotels specifically = main slope + interaction.</span></span>
-<span id="cb55-30"><a href="#cb55-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(model.t_test(<span class="st">"log_evict_c + log_evict_c:is_hotel = 0"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.formula.api <span class="im">as</span> smf</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Center log evictions so that "0" means an average district.</span></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> df[[<span class="st">"BoroCD"</span>, <span class="st">"evictions"</span>, <span class="st">"shelter_only"</span>, <span class="st">"hotel_only"</span>]].copy()</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>d[<span class="st">"log_evict_c"</span>] <span class="op">=</span> np.log(d[<span class="st">"evictions"</span>]) <span class="op">-</span> np.log(d[<span class="st">"evictions"</span>]).mean()</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Stack the two shelter types: each district gets one row per type.</span></span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>long_df <span class="op">=</span> pd.melt(d,</span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a>                  id_vars<span class="op">=</span>[<span class="st">"BoroCD"</span>, <span class="st">"log_evict_c"</span>],</span>
+<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a>                  value_vars<span class="op">=</span>[<span class="st">"shelter_only"</span>, <span class="st">"hotel_only"</span>],</span>
+<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a>                  var_name<span class="op">=</span><span class="st">"shelter_type"</span>,</span>
+<span id="cb53-12"><a href="#cb53-12" aria-hidden="true" tabindex="-1"></a>                  value_name<span class="op">=</span><span class="st">"residents"</span>)</span>
+<span id="cb53-13"><a href="#cb53-13" aria-hidden="true" tabindex="-1"></a>long_df[<span class="st">"residents"</span>] <span class="op">=</span> long_df[<span class="st">"residents"</span>].<span class="bu">round</span>().astype(<span class="bu">int</span>)       <span class="co"># counts must be whole numbers</span></span>
+<span id="cb53-14"><a href="#cb53-14" aria-hidden="true" tabindex="-1"></a>long_df[<span class="st">"is_hotel"</span>] <span class="op">=</span> (long_df[<span class="st">"shelter_type"</span>] <span class="op">==</span> <span class="st">"hotel_only"</span>).astype(<span class="bu">int</span>)   <span class="co"># 0 = standard, 1 = hotel</span></span>
+<span id="cb53-15"><a href="#cb53-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-16"><a href="#cb53-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Fit the model. "*" means: include each variable AND their interaction.</span></span>
+<span id="cb53-17"><a href="#cb53-17" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> smf.glm(<span class="st">"residents ~ log_evict_c * is_hotel"</span>,</span>
+<span id="cb53-18"><a href="#cb53-18" aria-hidden="true" tabindex="-1"></a>                data<span class="op">=</span>long_df,</span>
+<span id="cb53-19"><a href="#cb53-19" aria-hidden="true" tabindex="-1"></a>                family<span class="op">=</span>sm.families.Poisson()).fit(</span>
+<span id="cb53-20"><a href="#cb53-20" aria-hidden="true" tabindex="-1"></a>                    cov_type<span class="op">=</span><span class="st">"cluster"</span>,                      <span class="co"># treat each district's 2 rows as linked</span></span>
+<span id="cb53-21"><a href="#cb53-21" aria-hidden="true" tabindex="-1"></a>                    cov_kwds<span class="op">=</span>{<span class="st">"groups"</span>: long_df[<span class="st">"BoroCD"</span>]})</span>
+<span id="cb53-22"><a href="#cb53-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-23"><a href="#cb53-23" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> pd.DataFrame({<span class="st">"estimate"</span>: model.params,</span>
+<span id="cb53-24"><a href="#cb53-24" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"ci_low"</span>: model.conf_int()[<span class="dv">0</span>],</span>
+<span id="cb53-25"><a href="#cb53-25" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"ci_high"</span>: model.conf_int()[<span class="dv">1</span>],</span>
+<span id="cb53-26"><a href="#cb53-26" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"p_value"</span>: model.pvalues}).<span class="bu">round</span>(<span class="dv">3</span>)</span>
+<span id="cb53-27"><a href="#cb53-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(results)</span>
+<span id="cb53-28"><a href="#cb53-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-29"><a href="#cb53-29" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. The slope for hotels specifically = main slope + interaction.</span></span>
+<span id="cb53-30"><a href="#cb53-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(model.t_test(<span class="st">"log_evict_c + log_evict_c:is_hotel = 0"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>                      estimate  ci_low  ci_high  p_value
@@ -2452,13 +2453,15 @@ c0             0.2906      0.442      0.658      0.511      -0.575       1.156
 <section id="conclusion-and-summary" class="level1">
 <h1>Conclusion and Summary</h1>
 <p><strong>Recap of research question:</strong> Is NYC’s family shelter system located where evictions happen? Do community districts with more executed evictions also host more family shelter, and is shelter distributed in proportion to evictions?</p>
-<p><strong>My conclusion:</strong> I hypothesized that family shelter is not distributed in proportion to evictions across NYC’s 59 community districts, against a null hypothesis that shelter share matches eviction share. My results didn’t cleanly reject the null hypothesis, but they did show a small degree of evidence that shelters aren’t <em>always</em> placed proportionally to where evictions happen. I found that evictions and family shelter are moderately and positively correlated (Spearman ρ = 0.43, 95% CI [0.17, 0.65], p &lt; 0.001). In the negative binomial model, doubling a district’s evictions is associated with about 1.46 times as many family shelter residents (b = 0.548, 95% CI [0.095, 1.000]).</p>
-<p>Interestingly, there appeared to be interaction with hotel-type shelters that shifts the results slightly. For standard shelter alone, the relationship of evictions and shelters is close to one-for-one (b = 0.894, p for b = 1 = 0.707), while overall, the relationship is less proportional. The regression model indicates that commercial hotel placements follow evictions less closely than standard shelter does, though that difference is suggestive, but not totally significant (p = 0.083). This makes sense, as shelters are much flexible in where they can open, a flexibility that hotels, which are subject to stricter zoning, do not have.</p>
-<p>The gap analysis of where discrepancies happen sheds more light to this. A few districts, mainly in Queens and Midtown Manhattan, host far more than their share of evictions, while several high-eviction districts in Upper Manhattan, the Bronx, and Brooklyn host little or none, and the five most over-hosting districts hold about 35% of family shelter but only 9% of evictions.</p>
-<p>Overall, the formal tests fail to reject the null hypothesis, and the results are suggestive, but not conclusive support for the research hypothesis. Hotel placements are the most likely source of the mismatch. Finally, these findings show association, not causation, and use raw counts of evictions rather than rates (since # of rental units by Community Districts, specifically, was publicly available in my research), so a future analysis should recheck this with that data.</p>
+<p><strong>My conclusion:</strong> The null hypothesis was that there is no correlation between a district’s evictions and its family shelter. The research hypothesis is that districts with more evictions host more family shelter. Ultimately, we reject the null - which is great policy news! Evictions and family shelter are moderately and positively correlated (Spearman ρ = 0.43, 95% CI [0.17, 0.65], p &lt; 0.001), and the negative binomial model shows that doubling a district’s evictions is associated with about 1.46 times as many family shelter residents.</p>
+<p>As a follow-up in the regression, I tested whether shelter is exactly proportional to evictions (b = 1). I cannot reject proportionality (p = 0.0502), so the data does not cleanlyshow that shelter placements aren’t proportional. The interaction model suggests hotel placements follow evictions less closely than standard shelter does, though that difference is not statistically significant (p = 0.083). One possible explanation is that hotel locations depend on where hotels already exist.</p>
+<p>The gap analysis sheds some light on where the mismatches are. A few districts, mainly in Queens and Midtown Manhattan, host far more than their share of evictions, while several high-eviction districts in Upper Manhattan, the Bronx, and Brooklyn host very little. The five most over-hosting districts hold about 35% of family shelter but only 9% of evictions.</p>
+<p>Overall, the results support a positive association between where evictions happen and where family shelter is located, but they do not clearly show whether that relationship is proportional, and hotel placements are a possible source of the mismatch.</p>
+<p>One limitation: this analysis uses raw eviction counts rather than rates: renter households by community district are publicly available, but I did not include them, so a future analysis should repeat this with rates.</p>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
-<p>Causes of homelessness: https://www.helpusa.org/wp-content/uploads/2022/11/Causes-of-shelter-entry-among-single-adults-and-families-in-the-NYC-DHS-system-A-literature-review-Parulkar-Farrell-August-26-2022-2.pdf Interpreting shelter types: https://www.skybriz.com/insights/inside-nycs-shelter-system/</p>
+<p>Causes of homelessness: https://www.helpusa.org/wp-content/uploads/2022/11/Causes-of-shelter-entry-among-single-adults-and-families-in-the-NYC-DHS-system-A-literature-review-Parulkar-Farrell-August-26-2022-2.pdf</p>
+<p>Interpreting shelter types: https://www.skybriz.com/insights/inside-nycs-shelter-system/</p>
 
 
 </section>
